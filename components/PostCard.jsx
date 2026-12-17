@@ -3,18 +3,20 @@ import CategoryTag from '@/components/CategoryTag'
 import { formatPostDate, readingMinutes } from '@/lib/blog'
 import ImageKitImage from '@/components/ImageKitImage'
 import { isImageUrl } from '@/lib/image-url'
+import { fallbackPhoto } from '@/lib/fallback-images'
 
 // Blog post card for /blog and "More from the journal". `featured` gives the wide layout used for
 // the newest post. The title link is stretched over the whole card (one click target, one tab stop).
 export default function PostCard({ post, featured = false }) {
-  const hasImage = isImageUrl(post.coverImage)
+  const hasImage = true
+  const imageSrc = isImageUrl(post.coverImage) ? post.coverImage : fallbackPhoto(post.slug, `${post.title} ${post.category ?? ''} ${post.excerpt ?? ''}`)
 
   return (
     <article className={`group relative flex flex-col border border-atmos-line ${featured ? 'md:flex-row' : ''}`}>
       <div className={`relative aspect-[4/3] bg-atmos-tint ${featured ? 'md:aspect-auto md:min-h-[340px] md:w-1/2 md:shrink-0' : ''}`}>
         {hasImage && (
           <ImageKitImage
-            src={post.coverImage}
+            src={imageSrc}
             sizes={featured ? '(min-width: 768px) 50vw, 100vw' : '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw'}
             className="absolute inset-0 h-full w-full object-cover"
           />

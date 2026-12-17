@@ -7,8 +7,12 @@ import RevealOnScroll from '@/components/RevealOnScroll'
 import SectionHeader from '@/components/SectionHeader'
 import PageHero from '@/components/PageHero'
 import GiveButton from '@/components/GiveButton'
+import QuickGive from '@/components/QuickGive'
+import CountUp from '@/components/CountUp'
+import WatchDancers from '@/components/WatchDancers'
+import { getFeaturedVideos } from '@/lib/gallery'
 import SponsorMarquee from '@/components/SponsorMarquee'
-import prisma from '@/lib/prisma'
+import { db } from '@/lib/db-cache'
 import { SOCIAL_LINKS } from '@/lib/site'
 
 // Copy is from docs/design-references/donate.html and is fixed prose, so it is hardcoded (like
@@ -19,7 +23,8 @@ import { SOCIAL_LINKS } from '@/lib/site'
 export const metadata = {
   title: 'Donate - Greater Place',
   description:
-    'Every gift covers something specific: a scholarship spot, a season of training, a stage a young person gets to stand on. Give once, or give monthly.',
+    'Support Greater Place: your gift helps young people ages 8–33 train, perform and grow in faith through dance. Give once or monthly with Cash App.',
+  alternates: { canonical: '/donate' },
 }
 
 export const dynamic = 'force-dynamic'
@@ -27,35 +32,36 @@ export const dynamic = 'force-dynamic'
 const CONTAINER = 'mx-auto w-full max-w-[1280px] px-5 md:px-8 lg:px-12'
 const SECTION = 'scroll-mt-24 py-20 md:py-28'
 
-// Illustrative figures from the mockup — replace with real numbers before launch.
+// Only facts Greater Place can stand behind. Add more (dancers served, performances a year) once
+// Brandy confirms the real numbers. `to` counts up when the row scrolls into view.
 const STATS = [
-  { value: '100+', label: 'Young people trained each year' },
-  { value: '38', label: 'Scholarship spots funded' },
-  { value: '12', label: 'Public performances a season' },
-  { value: '3 yrs+', label: 'Serving the community' },
+  { to: 3, suffix: '+', label: 'Years serving our community' },
+  { prefix: '', text: '8–33', label: 'Ages we welcome' },
+  { to: 4, label: 'Stages on the Pathway' },
+  { text: 'Weekly', label: 'Rehearsal, devotion and mentoring' },
 ]
 
-// Illustrative breakdown from the mockup — replace with the real one before launch.
+// What gifts pay for. No percentages until Greater Place publishes its real breakdown.
 const ALLOCATION = [
-  { label: 'Training & Instruction', note: 'Instructor pay, studio time, curriculum', percent: '58%' },
-  { label: 'Scholarships', note: 'Tuition-free spots for families who need them', percent: '24%' },
-  { label: 'Performances & Production', note: 'Venues, costumes, staging', percent: '13%' },
-  { label: 'Operations', note: 'The essentials that keep the lights on', percent: '5%' },
+  { label: 'Training & Instruction', note: 'Studio time, rehearsals and teaching', icon: 'M4 19h16M6 15l3-8 3 5 3-3 3 6' },
+  { label: 'Costumes & Flags', note: 'Worship garments, cultural attire and dance flags', icon: 'M6 3l6 4 6-4v18H6z' },
+  { label: 'Performances', note: 'Travel, venues and staging for churches and community events', icon: 'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.6 6.7 19.4l1.2-6L3.4 9.3l6-.7z' },
+  { label: 'Mentoring & Care', note: 'Devotion, character mentoring and support for every dancer', icon: 'M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 5a5.5 5.5 0 0 1 9.5 7c-2.5 4.5-9.5 9-9.5 9z' },
 ]
 
 const OTHER_WAYS = [
   {
     title: 'Partner With Us',
     description:
-      'Corporate sponsorships, school partnerships, and in-kind support all move the work forward without a check.',
+      'Sponsorships, school partnerships and in-kind support help without a cash gift.',
     href: '/get-involved#partner',
-    cta: 'Explore Partnership →',
+    cta: 'Explore Partnership',
   },
   {
     title: 'Volunteer',
-    description: 'Rehearsal support, event-day crew, mentorship: bring your time instead of, or alongside, a gift.',
+    description: 'Help at rehearsals, crew an event or mentor a dancer.',
     href: '/get-involved#volunteer',
-    cta: 'See Volunteer Roles →',
+    cta: 'See Volunteer Roles',
   },
 ]
 
@@ -74,26 +80,19 @@ function GiveCard({ tag, title, description, amounts, children }) {
 }
 
 export default async function DonatePage() {
-  const sponsors = await prisma.sponsor.findMany({ orderBy: { createdAt: 'asc' } })
+  const [sponsors, videos] = await Promise.all([db.sponsor.findMany({ orderBy: { createdAt: 'asc' } }), getFeaturedVideos(2)])
 
   return (
     <>
       <SiteHeader />
       <PageAtmosphere hero />
       <main id="main" className="text-atmos">
+        {/* No photo here: a soft gold glow on the dark hero keeps the give card the focus. */}
+        <div className="bg-[radial-gradient(ellipse_at_80%_45%,rgba(217,164,65,0.22),transparent_60%)]">
         <PageHero
           eyebrow="Give"
           title="Fuel the next performance."
-          backgroundImage="/donate.PNG"
-          // The jar sits right of center in the photo: keep it in frame on narrow screens, and fade the
-          // scrim out toward it so it reads clearly while the headline side stays dark enough for white text.
-          backgroundImageClassName="object-[78%_center]"
-          scrim={
-            <>
-              <div className="absolute inset-0 bg-gradient-to-r from-brand-black/70 via-brand-black/35 to-brand-black/5" />
-              <div className="absolute inset-0 bg-gradient-to-b from-transparent from-55% to-brand-black" />
-            </>
-          }
+          aside={<QuickGive />}
           actions={
             <>
               <Button variant="solidRed" href="#give">
@@ -105,9 +104,10 @@ export default async function DonatePage() {
             </>
           }
         >
-          Every gift covers something specific: a scholarship spot, a season of training, a stage a young person
-          gets to stand on. Give once, or give monthly.
+          Every gift helps a young person train, perform and grow in faith: a season of rehearsals, a costume, a
+          stage to stand on. Give once, or give monthly.
         </PageHero>
+        </div>
 
         <section data-theme="light" className={SECTION}>
           <div className={CONTAINER}>
@@ -119,12 +119,37 @@ export default async function DonatePage() {
               {STATS.map((stat) => (
                 <div key={stat.label} className="flex flex-col-reverse bg-atmos-card px-6 py-8">
                   <dt className="mt-3 text-xs tracking-[0.06em] text-atmos-card-muted">{stat.label}</dt>
-                  <dd className="font-serif text-4xl leading-none md:text-5xl">{stat.value}</dd>
+                  <dd className="font-serif text-4xl leading-none text-brand-gold md:text-5xl">
+                    {stat.to !== undefined ? <CountUp to={stat.to} suffix={stat.suffix} /> : stat.text}
+                  </dd>
                 </div>
               ))}
             </RevealOnScroll>
           </div>
         </section>
+
+        {videos.length > 0 && (
+          <section data-theme="light" className={`${SECTION} overflow-hidden`}>
+            <div className={CONTAINER}>
+              <SectionHeader label="What Your Gift Makes Possible" accent="gold" href="/gallery" linkLabel="See the gallery" />
+              <RevealOnScroll>
+                <div className="mt-8 grid items-center gap-12 lg:grid-cols-[5fr_7fr] lg:gap-24">
+                  <div>
+                    <h2 className="font-serif text-4xl md:text-5xl">This is where it goes.</h2>
+                    <p className="mt-6 max-w-sm text-lg leading-relaxed text-atmos-muted">
+                      Young people discovering their gifts, standing on a stage and worshipping with everything they
+                      have. Tap a video to watch.
+                    </p>
+                    <div className="mt-8">
+                      <Button variant="solidRed" href="#give">Give now</Button>
+                    </div>
+                  </div>
+                  <WatchDancers videos={videos} />
+                </div>
+              </RevealOnScroll>
+            </div>
+          </section>
+        )}
 
         {sponsors.length > 0 && (
           <section data-theme="light" className="py-14 md:py-16">
@@ -146,19 +171,19 @@ export default async function DonatePage() {
                 <GiveCard
                   tag="One-Time"
                   title="Make a Gift"
-                  description="A single donation, any amount: put straight toward training, costumes, and performance costs for the current season."
+                  description="Give any amount once. It goes to training, costumes and performances this season."
                   amounts="Suggested: $25 · $75 · $150 · Other"
                 >
-                  <GiveButton ctaLabel="Give Once →" suggestedAmounts={[25, 75, 150]} />
+                  <GiveButton ctaLabel="Give Once" suggestedAmounts={[25, 75, 150]} />
                 </GiveCard>
                 <GiveCard
                   tag="Monthly"
                   title="Become a Sustainer"
-                  description="Recurring gifts let us plan a full season in advance instead of season-to-season. It's the steadiest way to support the work."
+                  description="Monthly gifts let us plan a whole season ahead."
                   amounts="Suggested: $10/mo · $25/mo · $50/mo"
                 >
                   <GiveButton
-                    ctaLabel="Give Monthly →"
+                    ctaLabel="Give Monthly"
                     buttonVariant="outline"
                     suggestedAmounts={[10, 25, 50]}
                     note="Cash App sends this as a single payment. Give again each month, or contact us about setting up a recurring gift."
@@ -167,11 +192,11 @@ export default async function DonatePage() {
                 <GiveCard
                   tag="Sponsorship"
                   title="Sponsor a Dancer"
-                  description="Cover one young person's tuition, shoes, and travel for a full season, and follow their progress across the year."
-                  amounts="$600 covers one season"
+                  description="Cover one young person's training, shoes and travel for a season."
+                  amounts="Talk to us about what a season includes"
                 >
                   <Button variant="outline" href="/contact">
-                    Ask About Sponsorship →
+                    Ask About Sponsorship
                   </Button>
                 </GiveCard>
               </ul>
@@ -188,38 +213,26 @@ export default async function DonatePage() {
         </section>
 
         <section id="where-it-goes" data-theme="light" className={`relative overflow-hidden ${SECTION}`}>
-          {/* Full-bleed background photo behind the whole section. No scale-up (a tight crop already reads
-              large at this section's short, wide aspect) and a light blur so the photo stays recognizable while
-              still sitting back behind the copy, with a wash on top for text contrast. */}
-          <div aria-hidden="true" className="absolute inset-0 -z-10">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/donate-where-It-goes.PNG"
-              alt=""
-              className="h-full w-full object-cover blur-sm"
-            />
-            <div className="absolute inset-0 bg-brand-ivory/55" />
-          </div>
+          {/* Brand colour instead of a photo: warm ivory with a gold glow, so the cards read cleanly. */}
+          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-brand-ivory bg-[radial-gradient(circle_at_15%_20%,rgba(217,164,65,0.25),transparent_55%)]" />
           <div className={CONTAINER}>
             <RevealOnScroll className="grid items-start gap-10 lg:grid-cols-2 lg:gap-16">
               <div>
                 <SectionHeader label="Where It Goes" />
                 <h2 className="mt-8 font-serif text-4xl md:text-5xl">Every dollar has a job.</h2>
                 <p className="mt-6 max-w-md text-lg leading-relaxed text-atmos-muted">
-                  We keep overhead low so gifts reach the studio floor, not a back office.
+                  Gifts go straight to the young people we serve: their training, their costumes and their moments on
+                  stage.
                 </p>
               </div>
-              <ul>
+              <ul className="grid gap-4 sm:grid-cols-2">
                 {ALLOCATION.map((item) => (
-                  <li
-                    key={item.label}
-                    className="flex justify-between gap-4 border-t border-atmos-line py-5 last:border-b"
-                  >
-                    <span>
-                      <span className="block">{item.label}</span>
-                      <span className="mt-1 block text-sm text-atmos-muted">{item.note}</span>
+                  <li key={item.label} className="group rounded-2xl bg-atmos-card p-6 shadow-sm ring-1 ring-atmos-line transition duration-300 hover:-translate-y-1 hover:shadow-lg motion-reduce:transition-none">
+                    <span aria-hidden="true" className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-gold/15 text-brand-gold transition group-hover:bg-brand-gold group-hover:text-brand-black">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d={item.icon} /></svg>
                     </span>
-                    <span className="font-serif text-2xl">{item.percent}</span>
+                    <span className="mt-4 block font-serif text-xl">{item.label}</span>
+                    <span className="mt-1 block text-sm text-atmos-muted">{item.note}</span>
                   </li>
                 ))}
               </ul>
@@ -260,10 +273,10 @@ export default async function DonatePage() {
           <RevealOnScroll className={CONTAINER}>
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-atmos-muted">Ready?</p>
             <h2 className="mx-auto mt-6 max-w-3xl font-serif text-4xl md:text-5xl">
-              Your gift moves a young person forward.
+              Help a dancer take the stage.
             </h2>
             <p className="mx-auto mt-6 max-w-md text-lg leading-relaxed text-atmos-muted">
-              However you give, it&apos;s felt in the studio.
+              Every gift goes to training, costumes and time on stage.
             </p>
             <div className="mt-10 flex flex-wrap justify-center gap-4">
               <Button variant="solidRed" href="#give">
@@ -274,8 +287,8 @@ export default async function DonatePage() {
               </Button>
             </div>
             <p className="mt-6 text-xs text-atmos-muted">
-              Greater Place is a registered nonprofit. Gifts are tax-deductible where applicable; receipt details to
-              be confirmed.
+              Need a receipt for your gift?{' '}
+              <Link href="/contact" className="underline underline-offset-4">Contact us</Link> and we&apos;ll send one.
             </p>
           </RevealOnScroll>
         </section>

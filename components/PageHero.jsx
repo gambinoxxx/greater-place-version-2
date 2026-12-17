@@ -20,8 +20,12 @@ export default function PageHero({
   backgroundImage,
   backgroundImageClassName = '',
   scrim,
+  whiteText = false,
+  aside,
 }) {
   const hasBackground = Boolean(backgroundVideo || backgroundImage)
+  const foregroundClass = whiteText ? 'text-white' : 'text-atmos'
+  const mutedClass = whiteText ? 'text-white' : 'text-atmos-muted'
   return (
     <section
       data-theme="dark"
@@ -43,7 +47,8 @@ export default function PageHero({
           )}
         </div>
       )}
-      <div className={`mx-auto w-full max-w-[1280px] px-5 md:px-8 lg:px-12 ${hasBackground ? 'relative' : ''}`}>
+      <div className={`mx-auto w-full max-w-[1280px] px-5 md:px-8 lg:px-12 ${hasBackground ? 'relative' : ''} ${aside ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-16' : ''}`}>
+        <div>
         {breadcrumb && (
           <nav aria-label="Breadcrumb" className="mb-8 text-xs font-bold uppercase tracking-[0.16em] text-atmos-muted">
             <ol className="flex flex-wrap items-center gap-2">
@@ -64,11 +69,13 @@ export default function PageHero({
             </ol>
           </nav>
         )}
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-atmos-muted">{eyebrow}</p>
-        <h1 className="mt-6 max-w-4xl break-words font-serif text-4xl leading-[1.05] sm:text-5xl md:text-7xl">{title}</h1>
-        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-atmos-muted">{children}</p>
+        <p className={`text-xs font-bold uppercase tracking-[0.2em] ${mutedClass}`}>{eyebrow}</p>
+        <h1 className={`mt-6 max-w-4xl break-words font-serif text-4xl leading-[1.05] sm:text-5xl md:text-7xl ${foregroundClass}`}>{title}</h1>
+        <p className={`mt-6 max-w-2xl text-lg leading-relaxed ${mutedClass}`}>{children}</p>
         {actions && <div className="mt-10 flex flex-wrap gap-4">{actions}</div>}
         {media && <div className="mt-14">{media}</div>}
+        </div>
+        {aside && <div className="mt-12 lg:mt-0">{aside}</div>}
       </div>
     </section>
   )

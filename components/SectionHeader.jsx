@@ -16,7 +16,6 @@ export default function SectionHeader({ label, href, linkLabel = 'See more', acc
           className="text-xs font-bold uppercase tracking-[0.16em] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
         >
           {linkLabel}
-          <span aria-hidden="true"> →</span>
         </Link>
       )}
     </div>

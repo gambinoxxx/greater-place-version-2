@@ -1,4 +1,3 @@
-import ImagePlaceholder from '@/components/ImagePlaceholder'
 import ImageKitImage from '@/components/ImageKitImage'
 import { isImageUrl } from '@/lib/image-url'
 
@@ -16,7 +15,12 @@ export default function TeamMemberCard({ member }) {
             className="absolute inset-0 h-full w-full object-cover"
           />
         ) : (
-          <ImagePlaceholder label="Portrait placeholder" className="absolute inset-0" />
+          // No photo yet: a gold monogram (never another person's photo standing in for this member).
+          <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center bg-[radial-gradient(circle_at_30%_25%,rgba(217,164,65,0.35),transparent_60%)] bg-atmos-card-media">
+            <span className="font-serif text-5xl text-brand-gold">
+              {String(member.name ?? '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()}
+            </span>
+          </div>
         )}
       </div>
       <h3 className="mt-4 [overflow-wrap:anywhere] font-serif text-xl leading-tight">{member.name}</h3>

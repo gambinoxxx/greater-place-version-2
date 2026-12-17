@@ -245,3 +245,322 @@ html { font-optical-sizing: none; }
     .gp-tcard:focus-visible .gp-back { opacity: 1; }
   }
 }
+
+/* ============================================================================================
+   Homepage energy layer (components/EnergyLayer.jsx, EnergyRibbon.jsx, SpinBadge.jsx).
+   Everything below is additive. Colours that must work on both the dark and the light atmosphere use the
+   --atmos-* tokens or the fixed brand gold; every animation is switched off for prefers-reduced-motion.
+   ============================================================================================ */
+
+@property --gp-a {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* Scroll progress line */
+.gp-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 70;
+  height: 3px;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, #d9a441, #ffc857);
+  box-shadow: 0 0 12px rgba(255, 200, 87, 0.7);
+  pointer-events: none;
+}
+
+/* Hero: one orchestrated entrance, and a stage light that eases toward the pointer */
+.gp-stage {
+  --mx: 74%;
+  --my: 34%;
+}
+.gp-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background: radial-gradient(540px circle at var(--mx) var(--my), rgba(255, 200, 87, 0.2), rgba(217, 164, 65, 0.07) 42%, transparent 70%);
+}
+@keyframes gp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(34px);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+.gp-stage h1 {
+  animation: gp-rise 1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s both;
+}
+.gp-stage h1 + p {
+  animation: gp-rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.4s both;
+}
+.gp-stage h1 + p + div {
+  animation: gp-rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.6s both;
+}
+
+/* Spinning word ring */
+.gp-badge {
+  position: absolute;
+  right: 6%;
+  bottom: 3rem;
+  z-index: 2;
+  display: none;
+  height: 9.5rem;
+  width: 9.5rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: #d9a441;
+  color: #0a0d12;
+  box-shadow: 0 14px 40px -12px rgba(217, 164, 65, 0.65);
+  transform: rotate(-8deg);
+}
+@media (min-width: 1024px) {
+  .gp-badge {
+    display: flex;
+  }
+}
+.gp-badge-ring {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  animation: gp-turn 26s linear infinite;
+}
+.gp-badge-text {
+  fill: currentColor;
+  font-family: var(--font-manrope), system-ui, sans-serif;
+  font-size: 15.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.gp-badge-core {
+  height: 2.2rem;
+  width: 2.2rem;
+  fill: currentColor;
+  animation: gp-pulse 2.8s ease-in-out infinite;
+}
+@keyframes gp-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes gp-pulse {
+  50% {
+    transform: scale(1.25) rotate(45deg);
+  }
+}
+
+/* Gold ribbon of moving words */
+.gp-ribbon {
+  margin: 0 -3%;
+  transform: rotate(-1.3deg);
+  background: #d9a441;
+  color: #0a0d12;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25), 0 20px 50px -22px rgba(217, 164, 65, 0.6);
+  overflow: hidden;
+}
+.gp-ribbon-track {
+  display: flex;
+  width: max-content;
+  padding: 0.55rem 0;
+  animation: gp-ribbon 38s linear infinite;
+}
+.gp-ribbon-set {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: clamp(2.1rem, 5.2vw, 4.1rem);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.gp-ribbon-solid {
+  font-weight: 600;
+  font-variation-settings: 'opsz' 144;
+}
+.gp-ribbon-outline {
+  font-weight: 600;
+  font-style: italic;
+  color: transparent;
+  -webkit-text-stroke: 1.5px #0a0d12;
+}
+@keyframes gp-ribbon {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.gp-ribbon-wrap:hover .gp-ribbon-track {
+  animation-play-state: paused;
+}
+
+/* Cards and tiles marked data-lit: pointer glow, lift, and (data-lit~="ring") a light that circles the edge */
+html[data-fun] [data-lit] {
+  position: relative;
+  isolation: isolate;
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.4s;
+}
+html[data-fun] [data-lit]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 200, 87, 0.26), transparent 65%);
+}
+html[data-fun] [data-lit~='ring']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: 2px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: conic-gradient(from var(--gp-a), transparent 0 62%, #ffc857 82%, #ffe08a 96%, transparent);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: gp-ring 2.6s linear infinite;
+}
+html[data-fun] [data-lit] img {
+  transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.5s;
+}
+@keyframes gp-ring {
+  to {
+    --gp-a: 360deg;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-fun] [data-lit]:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 22px 44px -22px rgba(217, 164, 65, 0.7);
+  }
+  html[data-fun] [data-lit]:hover::after,
+  html[data-fun] [data-lit~='ring']:hover::before {
+    opacity: 1;
+  }
+  html[data-fun] [data-lit]:hover img {
+    transform: scale(1.07);
+  }
+}
+
+/* Buttons: a quick shine sweep and lift */
+html[data-fun] .MuiButton-root {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s;
+}
+html[data-fun] .MuiButton-root::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.32) 50%, transparent 62%);
+  transform: translateX(-130%);
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-fun] .MuiButton-root:hover {
+    transform: translateY(-2px);
+  }
+  html[data-fun] .MuiButton-root:hover::after {
+    transform: translateX(130%);
+    transition: transform 0.75s ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gp-stage h1,
+  .gp-stage h1 + p,
+  .gp-stage h1 + p + div {
+    animation: none;
+  }
+  .gp-badge-ring,
+  .gp-badge-core,
+  .gp-ribbon-track,
+  html[data-fun] [data-lit~='ring']::before {
+    animation: none;
+  }
+  .gp-ribbon-track {
+    width: 100%;
+  }
+  .gp-ribbon-set {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    white-space: normal;
+    row-gap: 0.25rem;
+    padding: 0 1rem;
+  }
+  .gp-ribbon-dup {
+    display: none;
+  }
+  html[data-fun] [data-lit],
+  html[data-fun] [data-lit] img,
+  html[data-fun] .MuiButton-root {
+    transition: none;
+  }
+  html[data-fun] [data-lit]:hover,
+  html[data-fun] .MuiButton-root:hover {
+    transform: none;
+  }
+  html[data-fun] [data-lit]:hover img {
+    transform: none;
+  }
+  html[data-fun] .MuiButton-root::after {
+    display: none;
+  }
+}
+
+/* Pop-up announcement (components/PromoPopup.jsx) */
+.gp-popup { animation: gp-popup-fade 0.35s ease-out both; }
+.gp-popup-card { animation: gp-popup-rise 0.5s cubic-bezier(0.2, 0.9, 0.25, 1.15) both; }
+@keyframes gp-popup-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes gp-popup-rise { from { opacity: 0; transform: translateY(24px) scale(0.96); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .gp-popup, .gp-popup-card { animation: none; }
+}
+
+/* Gallery cards rise in one after another on first paint (components/GalleryGrid.jsx). */
+.gp-gallery-in { animation: gp-popup-rise 0.6s cubic-bezier(0.2, 0.8, 0.25, 1) both; }
+@media (prefers-reduced-motion: reduce) { .gp-gallery-in { animation: none; } }
+
+/* Pathway stage panel cross-fade (components/PathwayExplorer.jsx) */
+.gp-stage-in { animation: gp-stage-in 0.55s cubic-bezier(0.2, 0.8, 0.25, 1) both; }
+@keyframes gp-stage-in { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .gp-stage-in { animation: none; } }
+
+/* Slow drift on hero photos */
+.gp-kenburns { animation: gp-kenburns 18s ease-out both; transform-origin: 50% 40%; }
+@keyframes gp-kenburns { from { transform: scale(1.12); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .gp-kenburns { animation: none; } }
+
+/* Homepage motion ------------------------------------------------------------------------------ */
+/* Hero headline: words rise in one after another on load. */
+.gp-rise-word { display: inline-block; animation: gp-rise-word 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes gp-rise-word { from { opacity: 0; transform: translateY(0.6em) rotate(2deg); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+.gp-fade-up { animation: gp-rise-word 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+/* Scroll-linked parallax and reveal for marked images, in browsers that support scroll timelines.
+   Elsewhere the images simply stay still. */
+@supports (animation-timeline: view()) {
+  .gp-parallax { animation: gp-parallax linear both; animation-timeline: view(); }
+  @keyframes gp-parallax { from { transform: translateY(-6%) scale(1.08); } to { transform: translateY(6%) scale(1.08); } }
+  .gp-zoom-in { animation: gp-zoom-in linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; }
+  @keyframes gp-zoom-in { from { opacity: 0.3; transform: scale(0.88) rotate(-1.5deg); } to { opacity: 1; transform: none; } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gp-rise-word, .gp-fade-up, .gp-parallax, .gp-zoom-in { animation: none !important; filter: none; opacity: 1; transform: none; }
+}

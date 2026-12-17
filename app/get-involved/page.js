@@ -1,4 +1,5 @@
 import Button from '@mui/material/Button'
+import InlineVideo from '@/components/InlineVideo'
 import SiteHeader from '@/components/SiteHeader'
 import SiteFooter from '@/components/SiteFooter'
 import PageAtmosphere from '@/components/PageAtmosphere'
@@ -15,7 +16,7 @@ import { buildVolunteerHref } from '@/lib/whatsapp'
 export const metadata = {
   title: 'Get Involved - Greater Place',
   description:
-    'Greater Place runs on people who show up: in the studio, backstage, and behind the scenes. Volunteer your time, or partner with us as an organization.',
+    'Greater Place depends on volunteers and partners. Give your time, or partner with us as an organization.',
 }
 
 // Reads WHATSAPP_NUMBER per request, so a changed value never needs a rebuild.
@@ -28,7 +29,7 @@ const SECTION = 'scroll-mt-24 py-20 md:py-28'
 // Class names are written out in full so Tailwind's scanner can detect them.
 const COMMITMENT = {
   low: 'bg-brand-green text-[#06210f]',
-  medium: 'bg-brand-gold text-[#2a1c04]',
+  medium: 'bg-brand-gold text-brand-black',
   high: 'bg-brand-purple text-[#20123f]',
 }
 
@@ -38,7 +39,7 @@ const VOLUNTEER_ROLES = [
     tag: 'One-Off',
     commitment: 'low',
     description:
-      'Check-in, ushering, and setup/breakdown for performances and the Annual Gala. A few hours, a handful of times a year.',
+      'Check-in, ushering, and setting up and packing down at performances. A few hours, a few times a year.',
   },
   {
     title: 'Rehearsal Support',
@@ -57,7 +58,7 @@ const VOLUNTEER_ROLES = [
     tag: 'Season-Long',
     commitment: 'high',
     description:
-      'Pair with a young dancer for a season: a consistent, background-checked commitment with real relationship.',
+      'Meet regularly with a young dancer for a season. Mentors are background-checked.',
   },
 ]
 
@@ -69,7 +70,7 @@ const PARTNERSHIP_TYPES = [
   },
   {
     title: 'School Partnerships',
-    description: 'Bring training, workshops, or a pipeline into enrollment directly to your students.',
+    description: 'Bring dance training and workshops to your students.',
   },
   {
     title: 'In-Kind Support',
@@ -77,7 +78,7 @@ const PARTNERSHIP_TYPES = [
   },
   {
     title: 'Community Organizations',
-    description: 'Co-host events, cross-promote programs, or refer families into a shared pipeline of support.',
+    description: "Co-host events, share each other's programs, or refer families to us.",
   },
 ]
 
@@ -113,8 +114,8 @@ export default function GetInvolvedPage() {
       <main id="main" className="text-atmos">
         <PageHero
           eyebrow="Get Involved"
-          title="Bring your time, your network, or your platform."
-          backgroundImage="/get-involved.PNG"
+          title="Volunteer or partner with us."
+          backgroundImage="/get-involved.webp"
           // The volunteer sits right of center in the photo: keep them in frame on narrow screens, and fade the
           // scrim out toward them so the vest reads clearly while the bright sky behind the headline stays dark.
           backgroundImageClassName="object-[68%_center]"
@@ -134,19 +135,22 @@ export default function GetInvolvedPage() {
             <SectionHeader label="Two Ways In" />
             <RevealOnScroll className="mt-10 grid gap-px border border-atmos-line bg-atmos-line md:grid-cols-2">
               <div id="volunteer" className="flex scroll-mt-24 flex-col items-start bg-atmos-card p-8 md:p-11">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/gallery/photo-05.webp" alt="Volunteers and dancers getting ready before a performance" loading="lazy" className="mb-8 aspect-[16/9] w-full rounded-xl object-cover" />
                 <div className="mb-6 flex h-[52px] w-[52px] items-center justify-center rounded-full bg-brand-green text-[#06210f]">
                   <VolunteerIcon />
                 </div>
                 <h2 className="font-serif text-3xl">Volunteer</h2>
                 <p className="mb-6 mt-3 max-w-md leading-relaxed text-atmos-card-muted">
-                  Give an afternoon, a performance night, or a season. No dance background required. Just show up and
-                  help.
+                  Give an afternoon, a performance night, or a season. You don&apos;t need to dance.
                 </p>
                 <Button variant="solidRed" href="#volunteer-roles" className="mt-auto">
-                  See Volunteer Roles →
+                  See Volunteer Roles
                 </Button>
               </div>
               <div id="partner" className="flex scroll-mt-24 flex-col items-start bg-atmos-card p-8 md:p-11">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/gallery/photo-02.webp" alt="Greater Place dancers at a community performance" loading="lazy" className="mb-8 aspect-[16/9] w-full rounded-xl object-cover object-[center_30%]" />
                 <div className="mb-6 flex h-[52px] w-[52px] items-center justify-center rounded-full bg-brand-purple text-[#20123f]">
                   <PartnerIcon />
                 </div>
@@ -156,7 +160,7 @@ export default function GetInvolvedPage() {
                   standing partnership.
                 </p>
                 <Button variant="outline" href="#partner-types" className="mt-auto">
-                  Explore Partnership Types →
+                  Explore Partnership Types
                 </Button>
               </div>
             </RevealOnScroll>
@@ -167,10 +171,15 @@ export default function GetInvolvedPage() {
           <div className={CONTAINER}>
             <SectionHeader label="Volunteer" />
             <RevealOnScroll>
-              <h2 className="mt-8 max-w-2xl font-serif text-4xl md:text-5xl">Ways to help, by time commitment.</h2>
-              <p className="mt-6 max-w-xl text-lg leading-relaxed text-atmos-muted">
-                Pick what fits your schedule. Every role below directly supports a program or an event.
-              </p>
+              <div className="grid items-center gap-10 lg:grid-cols-[7fr_5fr]">
+                <div>
+                  <h2 className="mt-8 max-w-2xl font-serif text-4xl md:text-5xl">Ways to help, by time commitment.</h2>
+                  <p className="mt-6 max-w-xl text-lg leading-relaxed text-atmos-muted">
+                    Pick what fits your schedule. Every role below directly supports a program or an event.
+                  </p>
+                </div>
+                <InlineVideo src="/gallery/flag-stage.mp4" poster="/gallery/flag-stage-poster.webp" title="An event night you could help make happen" />
+              </div>
               <ul className="mt-10 grid gap-6 md:grid-cols-2">
                 {VOLUNTEER_ROLES.map((role) => (
                   <li key={role.title} className="border border-atmos-line bg-atmos-card p-8">
@@ -186,7 +195,7 @@ export default function GetInvolvedPage() {
               </ul>
               <div className="mt-10 flex flex-wrap gap-4">
                 <Button variant="solidRed" href="/contact?reason=Volunteer">
-                  Apply to Volunteer →
+                  Apply to Volunteer
                 </Button>
                 {volunteerChatHref && (
                   <Button variant="outline" href={volunteerChatHref} target="_blank" rel="noopener noreferrer">
@@ -205,7 +214,7 @@ export default function GetInvolvedPage() {
           <div aria-hidden="true" className="absolute inset-0 -z-10">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/get-involved-partner-with-us.PNG"
+              src="/get-involved-partner-with-us.webp"
               alt=""
               className="h-full w-full scale-110 object-cover blur-sm"
             />
@@ -231,7 +240,7 @@ export default function GetInvolvedPage() {
               </ol>
               <div className="mt-10">
                 <Button variant="solidRed" href="/contact?reason=Partnership">
-                  Start a Conversation →
+                  Start a Conversation
                 </Button>
               </div>
             </RevealOnScroll>
@@ -247,12 +256,12 @@ export default function GetInvolvedPage() {
                 Get In Touch
               </Button>
               <Button variant="outline" href="/donate">
-                Prefer To Give Instead? →
+                Prefer To Give Instead?
               </Button>
             </>
           }
         >
-          One short form, routed to the right person on our team.
+          Fill in the short form and the right person will get back to you.
         </CtaBand>
       </main>
       <SiteFooter socialLinks={SOCIAL_LINKS} />

@@ -103,3 +103,54 @@ model Sponsor {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+// Photos and videos on /gallery (and the homepage "Watch our dancers" preview when `featured`).
+// kind: "photo" (src = image URL), "video" (src = MP4 URL, poster = still image) or "youtube" (src = a
+// YouTube link). src/poster are absolute ImageKit/YouTube URLs, or /gallery/... files that ship with the site.
+model GalleryItem {
+  id        String   @id @default(cuid())
+  title     String
+  kind      String   @default("photo")
+  src       String
+  poster    String?
+  featured  Boolean  @default(false)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Pop-up announcement shown once to each visitor when they open the site (event posters, campaigns).
+// Managed from /admin/popups. The newest active one inside its optional date window is shown.
+model Promo {
+  id         String    @id @default(cuid())
+  title      String
+  image      String
+  message    String?
+  buttonText String?
+  buttonUrl  String?
+  isActive   Boolean   @default(true)
+  startsAt   DateTime?
+  endsAt     DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+}
+
+// Anonymous page views for the site owner and Growlinkz reporting. No names, emails, IP addresses or
+// cookies are stored: only the page, where the visitor came from, the device type and the country.
+model PageView {
+  id        String   @id @default(cuid())
+  path      String
+  referrer  String?
+  device    String?
+  country   String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+// Small key/value settings the site manages itself (for example the auto-refreshed Instagram token).
+model SiteSetting {
+  key       String   @id
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt
+}

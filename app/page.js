@@ -1,22 +1,27 @@
 import Link from 'next/link'
+import Image from 'next/image'
 import Button from '@mui/material/Button'
 import SiteHeader from '@/components/SiteHeader'
 import SiteFooter from '@/components/SiteFooter'
 import RevealOnScroll from '@/components/RevealOnScroll'
 import SectionHeader from '@/components/SectionHeader'
 import PageAtmosphere from '@/components/PageAtmosphere'
+import EnergyLayer from '@/components/EnergyLayer'
+import EnergyRibbon from '@/components/EnergyRibbon'
+import SpinBadge from '@/components/SpinBadge'
 import HomeHeroMedia from '@/components/HomeHeroMedia'
 import ImageKitImage from '@/components/ImageKitImage'
 import WatchDancers from '@/components/WatchDancers'
 import TeamFlipGrid from '@/components/TeamFlipGrid'
 import PathwayStairs from '@/components/PathwayStairs'
+import InlineVideo from '@/components/InlineVideo'
 import StoriesRotator from '@/components/StoriesRotator'
 import SponsorMarquee from '@/components/SponsorMarquee'
-import prisma from '@/lib/prisma'
+import { db } from '@/lib/db-cache'
 import { isImageUrl } from '@/lib/image-url'
 import { IMPACT } from '@/lib/impact'
 import { PATHWAY } from '@/lib/pathway'
-import { PERFORMANCE_VIDEOS } from '@/lib/videos'
+import { getFeaturedVideos } from '@/lib/gallery'
 import { SOCIAL_LINKS } from '@/lib/site'
 import { TESTIMONIALS } from '@/lib/testimonials'
 
@@ -38,24 +43,25 @@ const IMPACT_COLS = { 1: 'lg:grid-cols-1', 2: 'lg:grid-cols-2', 3: 'lg:grid-cols
 const CULTURE_ITEMS = [
   { name: 'Ogene', image: '/ogene.jpg', tile: 'row-span-2 lg:[grid-column:1/4] lg:[grid-row:1/3]', crop: 'object-[50%_20%]' },
   { name: 'Liturgical Dance', image: '/liturgical.jpg', tile: 'lg:[grid-column:4/9] lg:[grid-row:1]', crop: 'object-[50%_30%]' },
-  { name: 'Outreach', image: '/outreach.jpg', tile: 'lg:[grid-column:4/9] lg:[grid-row:2]', crop: 'object-[50%_35%]' },
+  { name: 'Outreach', image: '/outreach.webp', tile: 'lg:[grid-column:4/9] lg:[grid-row:2]', crop: 'object-[50%_35%]' },
   { name: 'Drama & Skits', image: '/drama.jpg', tile: 'col-span-2 lg:col-auto lg:[grid-column:9/13] lg:[grid-row:1/3]', crop: 'object-[50%_25%]' },
 ]
 
 // Hero background: cycles through these in order, photos and the one video alike. lib/site.js-style
 // local constant, since (like PATHWAY and CULTURE_ITEMS above) there is no Prisma model for it.
 const HERO_SLIDES = [
-  { type: 'image', src: '/home-hero.jpg' },
-  { type: 'image', src: '/home-hero3.jpg' },
+  { type: 'image', src: '/home-hero.webp' },
+  { type: 'image', src: '/home-hero3.webp' },
   { type: 'video', src: '/homepage-hero-pro.mp4', poster: '/homepage-hero-poster.jpg' },
-  { type: 'image', src: '/home-hero2.jpg' },
+  { type: 'image', src: '/home-hero2.webp' },
 ]
 
 export default async function Home() {
-  const [programs, team, sponsors] = await Promise.all([
-    prisma.program.findMany({ orderBy: { createdAt: 'asc' } }),
-    prisma.teamMember.findMany({ orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }] }),
-    prisma.sponsor.findMany({ orderBy: { createdAt: 'asc' } }),
+  const [programs, team, sponsors, featuredVideos] = await Promise.all([
+    db.program.findMany({ orderBy: { createdAt: 'asc' } }),
+    db.teamMember.findMany({ orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }] }),
+    db.sponsor.findMany({ orderBy: { createdAt: 'asc' } }),
+    getFeaturedVideos(2),
   ])
 
   // First four by sortOrder; the full list lives on /team. Photos are rendered here (ImageKitImage is
@@ -79,17 +85,22 @@ export default async function Home() {
     <>
       <SiteHeader />
       <PageAtmosphere />
+      <EnergyLayer />
       <main id="main" className="text-atmos">
-        <section data-theme="dark" className="relative overflow-hidden">
+        <section data-theme="dark" className="gp-stage relative overflow-hidden">
           <HomeHeroMedia slides={HERO_SLIDES} />
-          <div className={`${CONTAINER} relative pb-36 pt-32 md:pb-44 md:pt-44`}>
+          <div className={`${CONTAINER} relative pb-20 pt-32 md:pb-28 md:pt-44`}>
             <h1 className="gp-display gp-display-xl max-w-[7em] break-words font-serif leading-none [font-size:clamp(3rem,6.6vw,6.2rem)]">
-              A greater place to move, grow &amp; lead.
+              {['A', 'greater', 'place', 'to', 'move,', 'grow', '&', 'lead.'].map((word, i) => (
+                <span key={i}>
+                  <span className="gp-rise-word" style={{ animationDelay: `${150 + i * 90}ms` }}>{word}</span>{' '}
+                </span>
+              ))}
             </h1>
-            <p className="mt-7 max-w-md text-lg leading-relaxed text-atmos-muted md:text-xl">
+            <p className="gp-fade-up mt-7 max-w-md text-lg leading-relaxed text-atmos-muted md:text-xl" style={{ animationDelay: '900ms' }}>
               There&apos;s something great in you at Greater Place, waiting to be discovered.
             </p>
-            <div className="mt-10 flex flex-wrap gap-4">
+            <div className="gp-fade-up mt-10 flex flex-wrap gap-4" style={{ animationDelay: '1100ms' }}>
               <Button variant="solidRed" href="/get-involved">
                 Get Involved
               </Button>
@@ -98,35 +109,29 @@ export default async function Home() {
               </Button>
             </div>
           </div>
-          <div className="absolute inset-x-0 bottom-0 border-t border-white/20">
-            <div className={`${CONTAINER} flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-5`}>
-              <p className="text-sm text-atmos-muted">Four pathways of growth</p>
-              <a
-                href="#training"
-                className="font-serif text-xl underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current md:text-2xl"
-              >
-                Discover. Develop. Execute. Lead.
-              </a>
-            </div>
-          </div>
+          <SpinBadge />
         </section>
+
+        <section data-theme="dark" aria-hidden="true"><EnergyRibbon /></section>
 
         <section id="our-story" data-theme="dark" className="scroll-mt-24">
           <div className="grid lg:grid-cols-2">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/ourstory1.jpg"
-              alt=""
-              className="min-h-[360px] w-full border-0 object-cover lg:h-full lg:min-h-[640px]"
-            />
+            <div className="overflow-hidden">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/ourstory1.webp"
+                alt=""
+                className="gp-parallax min-h-[360px] w-full border-0 object-cover lg:h-full lg:min-h-[640px]"
+              />
+            </div>
             <RevealOnScroll className="px-5 py-20 md:px-12 md:py-28 lg:px-16">
               <div className="lg:max-w-xl">
                 <SectionHeader label="Our Story" />
                 <h2 className={`${H2} mt-10`}>
-                  Dance is the vehicle for empowerment, culture and opportunity.
+                  We use dance to build confidence, faith and leadership.
                 </h2>
                 <p className="mt-8 text-lg leading-relaxed text-atmos-muted">
-                  We develop their gifts and build confidence through dance, mentorship, and creative expression, bringing freedom and social impact to their communities.
+                  We help young people develop their gifts and build confidence through dance, mentorship and creative expression, and they carry that back into their communities.
                 </p>
                 <dl className="mt-10 border-b border-atmos-line">
                   <div className="grid gap-1 border-t border-atmos-line py-5 sm:grid-cols-[9.5rem_1fr] sm:gap-6">
@@ -174,7 +179,7 @@ export default async function Home() {
 
         <section id="performances" data-theme="light" className={`${SECTION} overflow-hidden`}>
           <div className={CONTAINER}>
-            <SectionHeader label="Performances" accent="red" href="/events" linkLabel="All events" />
+            <SectionHeader label="Performances" accent="red" href="/gallery" linkLabel="View the gallery" />
             <RevealOnScroll>
               <div className="mt-8 grid items-center gap-12 lg:grid-cols-[5fr_7fr] lg:gap-24">
                 <div>
@@ -186,12 +191,17 @@ export default async function Home() {
                     <p className="max-w-md text-atmos-muted">
                       Want us to dance at your wedding, church service or community event?
                     </p>
-                    <Button variant="outline" href="/contact?reason=Book%20an%20Event" className="mt-5">
-                      Book an event
-                    </Button>
+                    <div className="mt-5 flex flex-wrap gap-3">
+                      <Button variant="outline" href="/contact?reason=Book%20an%20Event">
+                        Book an event
+                      </Button>
+                      <Button variant="text" href="/gallery">
+                        See more videos &amp; photos
+                      </Button>
+                    </div>
                   </div>
                 </div>
-                <WatchDancers videos={PERFORMANCE_VIDEOS} />
+                <WatchDancers videos={featuredVideos} />
               </div>
             </RevealOnScroll>
           </div>
@@ -199,7 +209,7 @@ export default async function Home() {
 
         <section id="training" data-theme="light" className={`${SECTION} relative overflow-hidden`}>
           <div className={CONTAINER}>
-            <SectionHeader label="Pathway & Training" accent="gold" href="/training" linkLabel="Explore training" />
+            <SectionHeader label="Pathway & Training" accent="gold" href="/programs#pathway" linkLabel="Explore training" />
             <PathwayStairs stages={PATHWAY}>
               <h2 className="font-serif text-4xl md:text-5xl lg:text-[56px] lg:leading-[1.08]">
                 Every dancer starts at the first step.
@@ -208,10 +218,18 @@ export default async function Home() {
                 No audition needed to begin. Four stages of growth, from discovering what&apos;s within you to
                 leading others.
               </p>
-              <Button variant="solidNavy" href="/training" className="mt-8">
+              <Button variant="solidNavy" href="/programs#pathway" className="mt-8">
                 Explore training
               </Button>
             </PathwayStairs>
+            <div className="mt-16 grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] md:gap-14">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-atmos-muted">Inside a practice</p>
+                <p className="mt-3 font-serif text-3xl leading-tight md:text-4xl">This is what Stage One looks like.</p>
+                <p className="mt-4 max-w-md text-atmos-muted">From learning the steps in the rehearsal room to dancing them on stage: watch a routine come together.</p>
+              </div>
+              <InlineVideo src="/gallery/practice-to-performance.mp4" poster="/gallery/practice-to-performance-poster.webp" title="From the rehearsal room to the stage" className="aspect-video" />
+            </div>
           </div>
         </section>
 
@@ -223,7 +241,7 @@ export default async function Home() {
               {programs.length > 0 && (
                 <ul className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8 lg:gap-14">
                   {programs.map((program) => (
-                    <li key={program.id}>
+                    <li key={program.id} data-lit="">
                       {/* The whole pillar is one link: one tab stop and a large target, instead of a title
                           link and a "Learn more" link going to the same place. */}
                       <Link
@@ -243,10 +261,10 @@ export default async function Home() {
               )}
               <ul id="culture" className="mt-16 grid scroll-mt-24 auto-rows-[220px] grid-cols-2 gap-2.5 md:mt-20 lg:auto-rows-[280px] lg:grid-cols-12 lg:gap-3.5">
                 {CULTURE_ITEMS.map((item) => (
-                  <li key={item.name} className={`relative overflow-hidden bg-brand-navy ${item.tile}`}>
+                  <li key={item.name} data-lit="ring" className={`relative overflow-hidden bg-brand-navy ${item.tile}`}>
                     <figure className="h-full">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={item.image} alt="" loading="lazy" className={`absolute inset-0 h-full w-full object-cover ${item.crop}`} />
+                      <img src={item.image} alt="" loading="lazy" className={`gp-parallax absolute inset-0 h-full w-full object-cover ${item.crop}`} />
                       <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-brand-black/80 via-transparent to-transparent" />
                       <figcaption className="absolute bottom-4 left-4 right-4 font-serif text-xl text-brand-ivory lg:text-2xl">
                         {item.name}
@@ -259,8 +277,8 @@ export default async function Home() {
                 <Button variant="solidNavy" href="/programs">
                   Explore programs
                 </Button>
-                <Button variant="outline" href="/classes">
-                  Browse classes
+                <Button variant="outline" href="/gallery">
+                  Watch the gallery
                 </Button>
               </div>
             </RevealOnScroll>
@@ -274,11 +292,10 @@ export default async function Home() {
               <div className="lg:col-span-7">
                 <RevealOnScroll>
                   <h2 className={H2}>
-                    Invest in the next generation of performers &amp; leaders.
+                    Help a young dancer grow.
                   </h2>
                   <p className="mt-6 max-w-xl text-lg leading-relaxed text-atmos-muted">
-                    Every donation to Greater Place furthers our mission to develop confident, whole young people
-                    through dance, faith, and leadership. It takes a community to raise them.
+                    Your gift pays for training, costumes and time on stage for young people ages 8 to 33.
                   </p>
                   <div className="mt-10 flex flex-wrap gap-4">
                     <Button variant="solidRed" href="/donate">
@@ -296,13 +313,20 @@ export default async function Home() {
 
               <div className="lg:col-span-5">
                 <RevealOnScroll>
-                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-atmos-tint sm:aspect-[16/11] lg:aspect-[4/5]">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/donate-where-It-goes.PNG"
-                      alt="Greater Place dancers in rehearsal"
-                      loading="lazy"
-                      className="h-full w-full object-cover object-[78%_center]"
+                  <div className="relative mx-auto w-full max-w-[320px] md:mx-0 md:ml-auto md:max-w-[420px]" style={{ aspectRatio: '900 / 1035' }}>
+                    {/* floor shadow */}
+                    <div aria-hidden="true" className="absolute z-0 rounded-[50%]" style={{ right: '21%', bottom: '-5%', width: '69%', height: '6%', background: 'radial-gradient(closest-side, rgba(16,24,38,.35), rgba(16,24,38,0))' }} />
+                    {/* gold disc */}
+                    <div aria-hidden="true" className="absolute z-[1] rounded-full" style={{ right: '15%', bottom: '8%', width: '84%', aspectRatio: '1 / 1', background: 'radial-gradient(circle at 35% 30%, #F0C060, #D9A441 60%, #B98424)' }} />
+                    {/* dancer */}
+                    <Image
+                      src="/images/donate-dancer-cutout.webp"
+                      alt="A dancer in a white dress leaping mid-air"
+                      width={900}
+                      height={1035}
+                      sizes="(min-width:1024px) 420px, 70vw"
+                      className="relative z-10 block h-auto w-full"
+                      style={{ filter: 'drop-shadow(0 18px 22px rgba(16,24,38,.22))' }}
                     />
                   </div>
                 </RevealOnScroll>

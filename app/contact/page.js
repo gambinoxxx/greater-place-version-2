@@ -41,7 +41,7 @@ const FAQ = [
   {
     question: 'How do I book Greater Place for my event?',
     answer:
-      'Absolutely. Choose "Book an Event" as your reason in the form above and include your event date, venue and expected audience size. Our programme team will follow up to confirm availability and next steps.',
+      'Choose "Book an Event" as your reason in the form above and include your event date, venue and expected audience size. We will follow up to confirm availability and next steps.',
   },
   {
     question: 'How can I volunteer or mentor?',
@@ -69,7 +69,7 @@ export default async function ContactPage({ searchParams }) {
         <PageHero
           eyebrow="Get In Touch"
           title="Let's start a conversation."
-          backgroundImage="/contact-hero.png"
+          backgroundImage="/contact-hero.webp"
           // The subject sits on the right of a white studio backdrop: keep her in frame on narrow screens,
           // and use a heavier scrim than /donate's, since the white backdrop would otherwise wash out the
           // headline. The top fade keeps the header legible over the bright photo.
@@ -123,13 +123,13 @@ export default async function ContactPage({ searchParams }) {
         )}
 
         <section id="message" data-theme="light" className={SECTION}>
-          <div className={CONTAINER}>
+          <div className={`${CONTAINER} grid gap-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-16`}>
             <div className="max-w-3xl">
               <SectionHeader label="Send A Message" />
               <RevealOnScroll>
                 <h2 className="mt-8 font-serif text-4xl md:text-5xl">Or fill out the form below</h2>
                 <p className="mb-10 mt-6 text-lg leading-relaxed text-atmos-muted">
-                  Tell us a little about what you need, and we&apos;ll route it to the right person on our team.
+                  Tell us what you need and the right person will get back to you.
                 </p>
                 <ContactForm initialReason={initialReason} />
                 {quickChatHref && (
@@ -141,6 +141,10 @@ export default async function ContactPage({ searchParams }) {
                   </div>
                 )}
               </RevealOnScroll>
+            </div>
+            <div className="hidden lg:block">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/gallery/photo-04.webp" alt="Smiling Greater Place dancers at rehearsal" loading="lazy" className="sticky top-28 aspect-[4/5] w-full rounded-2xl object-cover" />
             </div>
           </div>
         </section>

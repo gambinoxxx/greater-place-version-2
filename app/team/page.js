@@ -7,10 +7,10 @@ import CtaBand from '@/components/CtaBand'
 import RevealOnScroll from '@/components/RevealOnScroll'
 import ImageKitImage from '@/components/ImageKitImage'
 import TeamFlipGrid from '@/components/TeamFlipGrid'
-import prisma from '@/lib/prisma'
+import { db } from '@/lib/db-cache'
 import { isImageUrl } from '@/lib/image-url'
+import { fallbackPhoto } from '@/lib/fallback-images'
 import { SOCIAL_LINKS } from '@/lib/site'
-import { TEAM_HERO_VIDEO } from '@/lib/team-video'
 
 export const metadata = {
   title: 'Team - Greater Place',
@@ -58,19 +58,10 @@ function groupMembers(members, groupRows) {
   return groups
 }
 
-// Over the optional hero video, on top of HeroVideo's own even scrim: darker on the left where the
-// heading sits, and fading to black at the bottom so the hero meets the page cleanly.
-const VIDEO_SCRIM = (
-  <>
-    <div className="absolute inset-0 bg-gradient-to-r from-brand-black/70 via-brand-black/35 to-transparent" />
-    <div className="absolute inset-0 bg-gradient-to-b from-transparent from-50% to-brand-black/80" />
-  </>
-)
-
 export default async function TeamPage() {
   const [rows, groupRows] = await Promise.all([
-    prisma.teamMember.findMany({ orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }] }),
-    prisma.teamGroup.findMany({ orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }] }),
+    db.teamMember.findMany({ orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }] }),
+    db.teamGroup.findMany({ orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }] }),
   ])
   const members = rows.map((member) => ({
     id: member.id,
@@ -96,15 +87,14 @@ export default async function TeamPage() {
         <PageHero
           eyebrow="Our team"
           title="The people behind Greater Place."
-          backgroundVideo={TEAM_HERO_VIDEO?.src}
-          backgroundVideoPoster={TEAM_HERO_VIDEO?.poster}
-          scrim={TEAM_HERO_VIDEO ? VIDEO_SCRIM : undefined}
+          backgroundImage="/out.jpg"
+          whiteText
         >
           {members.length > 0
             ? `${members.length} leaders who plan, rehearse and serve alongside our dancers.`
             : 'The leaders who plan, rehearse and serve alongside our dancers.'}
           {members.some((member) => member.bio) && (
-            <span className="mt-5 block text-base text-atmos-muted">
+            <span className="mt-5 block text-base text-white">
               <span className="hidden lg:[@media(hover:hover)_and_(pointer:fine)]:inline">
                 Hover over a card to see what each person does.
               </span>
@@ -127,10 +117,10 @@ export default async function TeamPage() {
                 >
                   {group.name ? (
                     <div className="lg:sticky lg:top-28 lg:self-start">
-                      {isImageUrl(group.image) && (
+                      {(
                         <div className="relative mb-6 aspect-[4/3] w-full overflow-hidden bg-brand-navy">
                           <ImageKitImage
-                            src={group.image}
+                            src={isImageUrl(group.image) ? group.image : fallbackPhoto(group.name, group.description ?? '')}
                             alt={`The ${group.name} team`}
                             sizes="(min-width: 1280px) 300px, (min-width: 1024px) 25vw, 100vw"
                             className="absolute inset-0 h-full w-full object-cover"

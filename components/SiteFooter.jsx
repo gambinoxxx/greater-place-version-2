@@ -1,10 +1,11 @@
 import Link from 'next/link'
 import NewsletterForm from '@/components/NewsletterForm'
+import { GROWLINKZ_URL } from '@/lib/site'
 
 const PROGRAM_LINKS = [
   { label: 'Programs', href: '/programs' },
-  { label: 'Classes', href: '/classes' },
-  { label: 'Training', href: '/training' },
+  { label: 'Gallery', href: '/gallery' },
+  { label: 'Training', href: '/programs#pathway' },
 ]
 
 const ORGANISATION_LINKS = [
@@ -95,8 +96,20 @@ export default function SiteFooter({ socialLinks = [] }) {
       </div>
 
       <div className="border-t border-brand-ivory/10">
-        <div className={`${CONTAINER} py-6 text-xs text-brand-ivory/60`}>
-          © {new Date().getFullYear()} Greater Place
+        <div className={`${CONTAINER} flex flex-col gap-3 py-6 text-xs text-brand-ivory/60 sm:flex-row sm:items-center sm:justify-between`}>
+          <p>
+            © {new Date().getFullYear()} Greater Place ·{' '}
+            <Link href="/privacy" className="underline-offset-4 hover:text-brand-ivory hover:underline">Privacy</Link>
+          </p>
+          <a
+            href={GROWLINKZ_URL}
+            target="_blank"
+            rel="noopener"
+            className="group inline-flex items-center gap-1.5 text-brand-ivory/45 transition-colors hover:text-brand-gold"
+          >
+            Website built &amp; grown by <span className="font-semibold text-brand-ivory/70 group-hover:text-brand-gold">Growlinkz</span>
+            <span className="hidden sm:inline">· Need a site like this?</span>
+          </a>
         </div>
       </div>
     </footer>

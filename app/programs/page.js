@@ -7,19 +7,20 @@ import RevealOnScroll from '@/components/RevealOnScroll'
 import SectionHeader from '@/components/SectionHeader'
 import ProgramCard from '@/components/ProgramCard'
 import PageHero from '@/components/PageHero'
-import ImagePlaceholder from '@/components/ImagePlaceholder'
+import PathwayExplorer from '@/components/PathwayExplorer'
 import BlogTeaser from '@/components/BlogTeaser'
 import FaqAccordion from '@/components/FaqAccordion'
 import CtaBand from '@/components/CtaBand'
-import prisma from '@/lib/prisma'
+import { db } from '@/lib/db-cache'
 import { PATHWAY } from '@/lib/pathway'
 import { SOCIAL_LINKS } from '@/lib/site'
 import { buildEnrollHref } from '@/lib/whatsapp'
 
 export const metadata = {
-  title: 'Programs - Greater Place',
+  title: 'Programs & Training - Greater Place',
   description:
-    "At Greater Place, we help young people discover what's within them, develop their gifts and abilities, execute with confidence and purpose, and grow into leaders who make an impact.",
+    "Dance training, faith, leadership and culture for ages 8–33. Follow the four-stage Greater Place Pathway: Discover, Develop, Execute, Lead.",
+  alternates: { canonical: '/programs' },
 }
 
 // Content is Prisma-backed and must stay fresh; this also keeps `next build` independent of the database.
@@ -30,9 +31,9 @@ const SECTION = 'scroll-mt-24 py-20 md:py-28'
 
 export default async function ProgramsPage() {
   const [programs, classes, posts] = await Promise.all([
-    prisma.program.findMany({ orderBy: { createdAt: 'asc' } }),
-    prisma.class.findMany({ orderBy: { createdAt: 'asc' }, take: 4 }),
-    prisma.post.findMany({ where: { isPublished: true }, orderBy: { publishedAt: 'desc' }, take: 3 }),
+    db.program.findMany({ orderBy: { createdAt: 'asc' } }),
+    db.class.findMany({ orderBy: { createdAt: 'asc' } }),
+    db.post.findMany({ where: { isPublished: true }, orderBy: { publishedAt: 'desc' }, take: 3 }),
   ])
 
   const enrollHref = buildEnrollHref()
@@ -52,6 +53,16 @@ export default async function ProgramsPage() {
       question: 'Is faith participation required to join?',
       answer:
         'Greater Place is a faith-rooted program and devotion is part of every rehearsal, but dancers of any background are welcome to train with us.',
+    },
+    {
+      question: 'How long does it take to move between stages?',
+      answer:
+        'It depends on the dancer: most spend two to three terms in Discover and Develop before moving on, but progression is based on readiness, not a fixed calendar.',
+    },
+    {
+      question: 'Is there an audition to join?',
+      answer:
+        'No audition is required to start at Discover. Placement above Stage One is assessed by our instructors during the first few classes.',
     },
     {
       question: 'How do I enroll?',
@@ -81,8 +92,11 @@ export default async function ProgramsPage() {
       <PageAtmosphere hero />
       <main id="main" className="text-atmos">
         <PageHero
-          eyebrow="Four Pathways of Growth at Greater Place"
+          eyebrow="Programs & Training"
           title="Discover. Develop. Execute. Lead."
+          backgroundImage="/gallery/photo-12.webp"
+          backgroundImageClassName="object-[center_25%]"
+          whiteText
           actions={
             <>
               <Button variant="solidRed" href="/contact">
@@ -100,36 +114,16 @@ export default async function ProgramsPage() {
 
         <section id="pathway" data-theme="light" className={SECTION}>
           <div className={CONTAINER}>
-            <SectionHeader label="Training" accent="gold" href="/training" linkLabel="Explore training" />
+            <SectionHeader label="The Pathway" accent="gold" />
             <RevealOnScroll>
-              <h2 className="mt-8 font-serif text-4xl md:text-5xl">The Greater Place Pathway</h2>
+              <h2 className="mt-8 font-serif text-4xl md:text-5xl">Four stages of growth.</h2>
               <p className="mt-6 max-w-2xl text-lg leading-relaxed text-atmos-muted">
-                A structured progression from a first class to a leadership role. Every dancer moves through the same
-                four stages, at their own pace.
+                From a dancer&apos;s very first class to a leadership role. Everyone moves through the same four
+                stages, at their own pace, building technique, character and confidence. Tap a stage to explore it.
               </p>
-              <div className="mt-10 flex flex-wrap gap-4">
-                <Button variant="outline" href="/contact">
-                  Ask About Enrolling
-                </Button>
-                <Button variant="outline" href="/training">
-                  Explore training
-                </Button>
+              <div className="mt-14">
+                <PathwayExplorer stages={PATHWAY} />
               </div>
-              <ImagePlaceholder label="Small ensemble, mid-rehearsal" className="mt-12 aspect-[16/7]" />
-              <ol className="mt-10 grid border-t border-atmos-line sm:grid-cols-2 lg:grid-cols-4">
-                {PATHWAY.map((stage) => (
-                  <li key={stage.slug} className="border-b border-atmos-line sm:border-r sm:[&:nth-child(2n)]:border-r-0 lg:[&:nth-child(2n)]:border-r lg:last:border-r-0">
-                    <Link
-                      href={`/training#${stage.slug}`}
-                      className="group block px-5 py-6 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current"
-                    >
-                      <span className="block text-xs font-bold uppercase tracking-[0.2em] text-atmos-muted">{stage.number}</span>
-                      <span className="mt-4 block font-serif text-3xl underline-offset-4 group-hover:underline">{stage.name}</span>
-                      <span className="mt-2 block text-xs font-bold uppercase tracking-[0.16em] text-atmos-muted">{stage.track}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ol>
             </RevealOnScroll>
           </div>
         </section>
@@ -160,25 +154,24 @@ export default async function ProgramsPage() {
 
         <section id="culture" data-theme="light" className={SECTION}>
           <div className={CONTAINER}>
-            <SectionHeader label="Culture" accent="purple" href="/classes" linkLabel="View all classes" />
+            <SectionHeader label="Culture" accent="purple" href="/gallery" linkLabel="Watch in the gallery" />
             <RevealOnScroll>
               <h2 className="mt-8 font-serif text-4xl md:text-5xl">Movement &amp; Culture</h2>
               <p className="mt-6 max-w-2xl text-lg leading-relaxed text-atmos-muted">
-                Rooted in Igbo musical tradition and church worship alike, a reminder that this is African performing
-                arts, not an imported form.
+                Igbo cultural dance like Ogene and Egwu, alongside the worship dance we bring to church.
               </p>
               {classes.length > 0 ? (
                 <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
                   {classes.map((item) => (
-                    <ProgramCard key={item.id} program={item} href={`/classes#${item.slug}`} />
+                    <ProgramCard key={item.id} program={item} href="/contact" ctaLabel="Ask about this class" />
                   ))}
                 </div>
               ) : (
                 <p className="mt-12 border border-atmos-line p-8 text-atmos-muted">No classes are listed right now.</p>
               )}
               <div className="mt-12">
-                <Button variant="outline" href="/classes">
-                  View all classes
+                <Button variant="outline" href="/gallery">
+                  See it in the gallery
                 </Button>
               </div>
             </RevealOnScroll>

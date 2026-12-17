@@ -17,7 +17,7 @@ import { buildGeneralRsvpHref, buildGroupHref, buildRsvpHref } from '@/lib/whats
 export const metadata = {
   title: 'Events - Greater Place',
   description:
-    'From intimate community showcases to the Annual Gala: every performance is a chance to see what a season of training builds.',
+    'Come and watch our dancers at churches, weddings and community events.',
 }
 
 // Content is Prisma-backed and must stay fresh; this also keeps `next build` independent of the database.
@@ -54,8 +54,7 @@ export default async function EventsPage() {
             </>
           }
         >
-          From intimate community showcases to the Annual Gala: every performance is a chance to see what a season of
-          training builds.
+          Come and watch our dancers at churches, weddings and community events.
         </PageHero>
 
         <section id="upcoming" data-theme="light" className={SECTION}>
@@ -86,8 +85,16 @@ export default async function EventsPage() {
         {past.length > 0 && (
           <section id="past" data-theme="light" className={SECTION}>
             <div className={CONTAINER}>
-              <SectionHeader label="Past Highlights" accent="red" />
+              <SectionHeader label="Past Highlights" accent="red" href="/gallery" linkLabel="See photos & videos" />
               <RevealOnScroll>
+                <ul className="mt-10 grid grid-cols-3 gap-3 md:gap-4">
+                  {['/gallery/photo-01.webp', '/gallery/photo-03.webp', '/gallery/photo-16.webp'].map((src) => (
+                    <li key={src} className="overflow-hidden rounded-xl">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={src} alt="" loading="lazy" className="aspect-[4/5] w-full object-cover transition duration-700 hover:scale-105 motion-reduce:transition-none" />
+                    </li>
+                  ))}
+                </ul>
                 {/* Each row carries id=<slug> so /events#<slug> links to past events resolve too. */}
                 <ul className="mt-12 border-b border-atmos-line">
                   {past.map((event) => (

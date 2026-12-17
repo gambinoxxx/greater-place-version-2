@@ -12,7 +12,7 @@ import { validateProgramLike } from '@/lib/admin-validation'
 // two models are never merged.
 const KINDS = {
   program: { label: 'Program', segment: 'programs', publicPath: '/programs#', folder: '/programs' },
-  class: { label: 'Class', segment: 'classes', publicPath: '/classes#', folder: '/classes' },
+  class: { label: 'Class', segment: 'classes', publicPath: '/programs#', folder: '/classes' },
 }
 
 export default function ProgramEditor({ kind, record, imageEndpoint }) {

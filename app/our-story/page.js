@@ -4,19 +4,20 @@ import SiteFooter from '@/components/SiteFooter'
 import PageAtmosphere from '@/components/PageAtmosphere'
 import RevealOnScroll from '@/components/RevealOnScroll'
 import SectionHeader from '@/components/SectionHeader'
-import ImagePlaceholder from '@/components/ImagePlaceholder'
+import StoryTimeline from '@/components/StoryTimeline'
 import TeamMemberCard from '@/components/TeamMemberCard'
 import CtaBand from '@/components/CtaBand'
-import prisma from '@/lib/prisma'
+import { db } from '@/lib/db-cache'
 import { SOCIAL_LINKS } from '@/lib/site'
+import { STORY } from '@/lib/story'
 
-// Narrative copy is verbatim from docs/design-references/our-story.html and is fixed prose, so it is
-// hardcoded. The only database-backed part is the team (TeamMember): the founder strip and the
-// leadership list are both rendered from one query.
+// Narrative copy is fixed prose, so it is hardcoded. The only database-backed part is the board strip
+// (TeamMember); the full list lives on /team.
 export const metadata = {
   title: 'Our Story - Greater Place',
   description:
-    'A faith-based nonprofit that partners with churches, schools, mental health programs, shelters, group homes, and communities to empower youth and young adults ages 8–33 through dance, mentorship, and creative expression.',
+    'How Greater Place began and how it has grown: a faith-based dance and mentorship family empowering young people ages 8–33 through worship, culture and creative expression.',
+  alternates: { canonical: '/our-story' },
 }
 
 // Team content is Prisma-backed and must stay fresh; this also keeps `next build` independent of the database.
@@ -26,12 +27,17 @@ const CONTAINER = 'mx-auto w-full max-w-[1280px] px-5 md:px-8 lg:px-12'
 const SECTION = 'scroll-mt-24 py-20 md:py-28'
 
 // TeamMember has no display-order or featured field, so the first four members (createdAt order)
-// fill the four-up founder strip; the leadership list shows everyone.
+// fill the four-up board strip; "View the full team" links to /team.
 const STRIP_SIZE = 4
 
 // The four focus areas from the mockup's mission bands. Rendered neutral: the mockup colours them,
 // but these names do not map to a category accent (docs/ui-context.md §4).
-const FOCUS_AREAS = ['Performing Arts', 'Faith & Character', 'Leadership', 'Wellness']
+const FOCUS_AREAS = [
+  { label: 'Performing Arts', image: '/gallery/photo-10.webp' },
+  { label: 'Faith & Character', image: '/gallery/photo-15.webp' },
+  { label: 'Leadership', image: '/gallery/photo-08.webp' },
+  { label: 'Wellness', image: '/gallery/photo-04.webp' },
+]
 
 function EmptyTeamNote() {
   return <p className="mt-10 border border-atmos-line p-8 text-atmos-muted">Team profiles are not listed yet.</p>
@@ -39,7 +45,7 @@ function EmptyTeamNote() {
 
 export default async function OurStoryPage() {
   // createdAt is the only ordering the schema supports; id breaks ties between rows created together.
-  const team = await prisma.teamMember.findMany({ orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] })
+  const team = await db.teamMember.findMany({ orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] })
   const strip = team.slice(0, STRIP_SIZE)
 
   return (
@@ -47,11 +53,20 @@ export default async function OurStoryPage() {
       <SiteHeader />
       <PageAtmosphere hero />
       <main id="main" className="text-atmos">
-        <section data-theme="dark" className="relative flex h-[82vh] min-h-[520px] items-end overflow-hidden">
-          <ImagePlaceholder label="Photography placeholder" className="absolute inset-0 border-0" />
-          <div className={`${CONTAINER} relative flex items-end justify-between gap-6 pb-16`}>
-            <h1 className="break-words font-serif text-3xl tracking-[0.04em] sm:text-4xl md:text-5xl">Our Story</h1>
-            <span aria-hidden="true" className="mb-2 h-2 w-2 shrink-0 rounded-full bg-current" />
+        <section data-theme="dark" className="relative flex h-[82vh] min-h-[520px] items-end overflow-hidden text-white">
+          <div aria-hidden="true" className="absolute inset-0">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/gallery/photo-02.webp" alt="" className="gp-kenburns h-full w-full object-cover object-[center_35%]" />
+            <div className="absolute inset-0 bg-gradient-to-t from-brand-black via-brand-black/50 to-brand-black/20" />
+            <div className="absolute inset-0 bg-gradient-to-r from-brand-black/75 via-brand-black/30 to-transparent" />
+          </div>
+          <div className={`${CONTAINER} relative pb-16`}>
+            <p className="text-xs font-bold uppercase tracking-[0.24em] text-brand-gold">Our Story</p>
+            <h1 className="mt-4 max-w-3xl font-serif text-4xl leading-[1.05] sm:text-5xl md:text-7xl">From a few girls and a dream to a growing family.</h1>
+            <a href="#timeline" className="mt-8 inline-flex items-center gap-3 text-sm font-semibold underline-offset-4 hover:underline">
+              Read the story
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
+            </a>
           </div>
         </section>
 
@@ -63,7 +78,7 @@ export default async function OurStoryPage() {
                 <div>
                   <h2 className="font-serif text-3xl">Our mission</h2>
                   <p className="mt-4 text-lg leading-relaxed text-atmos-muted">
-                    A faith-based nonprofit that partners with churches, schools, mental health programs, shelters, group homes, and communities to empower youth and young adults ages 8–33. We develop their gifts and build confidence through dance, mentorship, and creative expression, bringing freedom and social impact to their communities.
+                    A faith-based nonprofit that partners with churches, schools, mental health programs, shelters, group homes, and communities to empower youth and young adults ages 8–33. We help young people develop their gifts and build confidence through dance, mentorship and creative expression, and they carry that back into their communities.
                   </p>
                 </div>
                 <div>
@@ -80,35 +95,24 @@ export default async function OurStoryPage() {
           </div>
         </section>
 
-        {/* The mockup's founder quote is unconfirmed placeholder copy attributed to a placeholder name, so
-            no quote text or attribution is shown until a real one is supplied. */}
-        <section data-theme="light" className="relative flex min-h-[520px] items-end overflow-hidden md:min-h-[70vh]">
-          <div aria-hidden="true" className="absolute inset-0">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/founder.jpg" alt="" className="h-full w-full object-cover object-[center_15%]" />
-            {/* Scrim: light (not dark) gradient, since this section keeps the page's light theme and dark
-                text. Strongest at the bottom, where the quote sits and where the section blends into the
-                next (also light) one, fading to fully transparent higher up so the photo stays visible. */}
-            <div className="absolute inset-0 bg-gradient-to-t from-brand-ivory via-brand-ivory/70 to-transparent" />
-          </div>
-          <div className={`${CONTAINER} relative pb-16 pt-32`}>
-            <RevealOnScroll>
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-atmos-muted">Founder quote placeholder</p>
-              <p className="mt-4 max-w-2xl font-serif text-3xl italic leading-snug md:text-4xl">
-                Founder quote to be supplied.
-              </p>
-            </RevealOnScroll>
+        <section id="timeline" data-theme="light" className={SECTION}>
+          <div className={CONTAINER}>
+            <SectionHeader label="Our Journey" accent="gold" />
+            <h2 className="mt-8 max-w-2xl font-serif text-4xl md:text-5xl">How Greater Place grew.</h2>
+            <div className="mt-16">
+              <StoryTimeline chapters={STORY} />
+            </div>
           </div>
         </section>
 
         <section data-theme="light" className={SECTION}>
           <div className={CONTAINER}>
-            <SectionHeader label="Our Founder" />
+            <SectionHeader label="The Board" />
             <RevealOnScroll>
-              <p className="mt-8 max-w-2xl leading-relaxed text-atmos-muted">
-                Greater Place was founded on the belief that every young person deserves a place to grow: in skill, in
-                character and in faith. That vision now runs through every instructor, mentor and volunteer who leads a
-                class.
+              <h2 className="mt-8 max-w-2xl font-serif text-3xl md:text-4xl">The people behind Greater Place.</h2>
+              <p className="mt-6 max-w-2xl leading-relaxed text-atmos-muted">
+                Greater Place was founded by Brandy Onwuzuruike. Today she leads it with a board who look after the
+                classes, the mentoring and every performance.
               </p>
               {strip.length > 0 ? (
                 <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
@@ -121,6 +125,11 @@ export default async function OurStoryPage() {
               ) : (
                 <EmptyTeamNote />
               )}
+              <div className="mt-10">
+                <Button variant="outline" href="/team">
+                  View the full team
+                </Button>
+              </div>
             </RevealOnScroll>
           </div>
         </section>
@@ -130,11 +139,11 @@ export default async function OurStoryPage() {
             <RevealOnScroll>
               <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
                 {FOCUS_AREAS.map((area) => (
-                  <li
-                    key={area}
-                    className="flex min-h-[160px] items-end border border-atmos-line bg-atmos-tint p-6 md:min-h-[220px]"
-                  >
-                    <span className="text-xs font-bold uppercase tracking-[0.1em]">{area}</span>
+                  <li key={area.label} className="group relative flex min-h-[160px] items-end overflow-hidden rounded-xl p-6 text-white md:min-h-[260px]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={area.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105 motion-reduce:transition-none" />
+                    <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-brand-black/80 to-transparent" />
+                    <span className="relative text-xs font-bold uppercase tracking-[0.12em]">{area.label}</span>
                   </li>
                 ))}
               </ul>
@@ -142,79 +151,17 @@ export default async function OurStoryPage() {
           </div>
         </section>
 
-        <section id="leadership" data-theme="light" className={SECTION}>
-          <div className={`${CONTAINER} grid gap-12 lg:grid-cols-2 lg:gap-[70px]`}>
-            <div>
-              <SectionHeader label="Our Leadership" />
-              <RevealOnScroll>
-                <h2 className="mt-8 font-serif text-3xl md:text-4xl">
-                  Guided by people who show up for young people, week after week.
-                </h2>
-                <p className="mt-6 max-w-md leading-relaxed text-atmos-muted">
-                  Greater Place is led by a small team of instructors, mentors and board members who each bring years
-                  of experience in dance, ministry and youth development.
-                </p>
-              </RevealOnScroll>
-            </div>
-            <RevealOnScroll>
-              {team.length > 0 ? (
-                <ul className="border-b border-atmos-line">
-                  {team.map((member) => (
-                    <li
-                      key={member.id}
-                      className="flex items-baseline justify-between gap-5 border-t border-atmos-line py-[18px]"
-                    >
-                      <span className="[overflow-wrap:anywhere] font-serif text-lg">{member.name}</span>
-                      <span className="text-right text-sm text-atmos-muted [overflow-wrap:anywhere]">{member.role}</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="border border-atmos-line p-8 text-atmos-muted">Team profiles are not listed yet.</p>
-              )}
-            </RevealOnScroll>
-          </div>
-        </section>
-
-        <section data-theme="light" className={SECTION}>
-          <div className={CONTAINER}>
-            <RevealOnScroll>
-              <ImagePlaceholder label="Team group photo placeholder" className="aspect-[2/1] min-h-[220px] w-full" />
-              <p className="mt-5 max-w-xl text-sm leading-relaxed text-atmos-muted">
-                Meet the people of Greater Place, from instructors and mentors to volunteers and board members, all
-                working toward the same goal.
-              </p>
-            </RevealOnScroll>
-          </div>
-        </section>
-
-        {/* The mockup's "Read Our Full History" button pointed at href="#": there is no destination, so it is omitted. */}
-        <section data-theme="light" className={SECTION}>
-          <div className={`${CONTAINER} grid items-center gap-10 lg:grid-cols-2 lg:gap-[60px]`}>
-            <div>
-              <SectionHeader label="Our History" />
-              <RevealOnScroll>
-                <h2 className="mt-8 font-serif text-3xl md:text-4xl">
-                  A programme that grew from a single after-school class.
-                </h2>
-                <p className="mt-6 max-w-md leading-relaxed text-atmos-muted">
-                  What started as informal rehearsals in a church hall has grown into a structured pathway serving young
-                  people across the community, still rooted in the same values it started with.
-                </p>
-              </RevealOnScroll>
-            </div>
-            <RevealOnScroll>
-              <ImagePlaceholder label="Archival photo placeholder" className="aspect-[5/4] w-full" />
-            </RevealOnScroll>
-          </div>
-        </section>
-
         <CtaBand
           title="Every gift to Greater Place helps a young person discover their greater place."
           actions={
-            <Button variant="solidRed" href="/#support">
-              Donate
-            </Button>
+            <>
+              <Button variant="solidRed" href="/donate">
+                Give today
+              </Button>
+              <Button variant="outline" href="/gallery">
+                See us in action
+              </Button>
+            </>
           }
         />
       </main>

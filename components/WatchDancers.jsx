@@ -13,10 +13,18 @@ export default function WatchDancers({ videos }) {
   return (
     <ul className="grid grid-cols-2 gap-4 pb-8 lg:gap-8 lg:pb-16">
       {videos.map((video, index) => (
-        <li key={video.src} className={index % 2 === 1 ? 'translate-y-8 lg:translate-y-16' : ''}>
+        <li key={video.id ?? video.src} className={index % 2 === 1 ? 'translate-y-8 lg:translate-y-16' : ''}>
           <figure>
             <div className="relative aspect-[9/16] overflow-hidden bg-brand-black">
-              {playing === index ? (
+              {playing === index && video.youtubeId ? (
+                <iframe
+                  className="h-full w-full"
+                  src={`https://www.youtube-nocookie.com/embed/${video.youtubeId}?autoplay=1&playsinline=1&rel=0`}
+                  title={video.title}
+                  allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                  allowFullScreen
+                />
+              ) : playing === index ? (
                 <video
                   className="h-full w-full object-cover"
                   src={video.src}

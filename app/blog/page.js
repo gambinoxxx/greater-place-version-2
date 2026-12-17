@@ -7,7 +7,7 @@ import PageAtmosphere from '@/components/PageAtmosphere'
 import PageHero from '@/components/PageHero'
 import PostCard from '@/components/PostCard'
 import { CATEGORY_NAMES } from '@/components/CategoryTag'
-import prisma from '@/lib/prisma'
+import { db } from '@/lib/db-cache'
 import { blogHref, buildPostWhere, parseBlogParams } from '@/lib/blog'
 import { SOCIAL_LINKS } from '@/lib/site'
 
@@ -15,7 +15,7 @@ import { SOCIAL_LINKS } from '@/lib/site'
 // `q` and `category` from the URL and queries Prisma; nothing is filtered in the browser.
 export const metadata = {
   title: 'The Journal - Greater Place',
-  description: 'Notes from the studio, the stage and everywhere in between, written by the people building Greater Place.',
+  description: 'News and stories from our rehearsals, performances and community.',
 }
 
 const MAX_POSTS = 48
@@ -25,7 +25,7 @@ export default async function BlogPage({ searchParams }) {
   const { q, category } = parseBlogParams(await searchParams, CATEGORY_NAMES)
   const filtered = Boolean(q || category)
 
-  const posts = await prisma.post.findMany({
+  const posts = await db.post.findMany({
     where: buildPostWhere({ q, category }),
     orderBy: { publishedAt: 'desc' },
     take: MAX_POSTS,
@@ -47,7 +47,7 @@ export default async function BlogPage({ searchParams }) {
         <PageHero
           eyebrow="The Journal"
           title="Stories, culture & community."
-          backgroundImage="/blog-hero.png"
+          backgroundImage="/blog-hero.webp"
           // A portrait shot: stretched across the full hero it is scaled up to a thin, heavily zoomed band.
           // From md up it sits in the right half instead (less zoom, and clear of the copy), with its left
           // edge fading into the dark hero. On phones there is no free side, so it stays full-bleed behind a
@@ -79,7 +79,7 @@ export default async function BlogPage({ searchParams }) {
             </form>
           }
         >
-          Notes from the studio, the stage and everywhere in between, written by the people building Greater Place.
+          News and stories from our rehearsals, performances and community.
         </PageHero>
 
         <section data-theme="light" className="pb-20 md:pb-28">

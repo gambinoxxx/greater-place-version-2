@@ -5,12 +5,12 @@ import SiteFooter from '@/components/SiteFooter'
 import PageAtmosphere from '@/components/PageAtmosphere'
 import SectionHeader from '@/components/SectionHeader'
 import CategoryTag from '@/components/CategoryTag'
-import ImagePlaceholder from '@/components/ImagePlaceholder'
+import { fallbackPhoto } from '@/lib/fallback-images'
 import ImageKitImage from '@/components/ImageKitImage'
 import MarkdownBody from '@/components/MarkdownBody'
 import PostCard from '@/components/PostCard'
 import ShareRail from '@/components/ShareRail'
-import prisma from '@/lib/prisma'
+import { db } from '@/lib/db-cache'
 import { formatPostDate, getPostBySlug, readingMinutes } from '@/lib/blog'
 import { isImageUrl } from '@/lib/image-url'
 import { SOCIAL_LINKS } from '@/lib/site'
@@ -30,7 +30,7 @@ export default async function PostPage({ params }) {
   if (!post) notFound()
 
   // "More from the journal": other posts, same category first, then the newest.
-  const others = await prisma.post.findMany({
+  const others = await db.post.findMany({
     where: { slug: { not: post.slug }, isPublished: true },
     orderBy: { publishedAt: 'desc' },
     take: 12,
@@ -75,7 +75,8 @@ export default async function PostPage({ params }) {
                     className="absolute inset-0 h-full w-full object-cover"
                   />
                 ) : (
-                  <ImagePlaceholder label="Cover image placeholder" className="absolute inset-0" />
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={fallbackPhoto(post.slug, `${post.title} ${post.category ?? ''} ${post.excerpt ?? ''}`)} alt="" className="absolute inset-0 h-full w-full rounded-sm object-cover" />
                 )}
               </div>
             </div>

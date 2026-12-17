@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import ImageKitImage from '@/components/ImageKitImage'
 import { isImageUrl } from '@/lib/image-url'
+import { fallbackPhoto } from '@/lib/fallback-images'
 
 // Also used for Classes data: Class and Program share the same shape, so pass `href` to
 // point at /classes#<slug> instead of the default /programs#<slug>. `badge` is a string or a node
@@ -14,7 +15,8 @@ export default function ProgramCard({
   ctaLabel = 'Learn more',
   expanded = false,
 }) {
-  const hasImage = isImageUrl(program.image)
+  const hasImage = true
+  const imageSrc = isImageUrl(program.image) ? program.image : fallbackPhoto(program.slug, `${program.title} ${program.description ?? ''}`)
 
   return (
     <article
@@ -24,7 +26,7 @@ export default function ProgramCard({
       <div className="relative aspect-[4/3] bg-atmos-card-media">
         {hasImage && (
           <ImageKitImage
-            src={program.image}
+            src={imageSrc}
             sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
             className="absolute inset-0 h-full w-full object-cover"
           />
@@ -53,7 +55,7 @@ export default function ProgramCard({
         </h3>
         <p className={`${expanded ? '' : 'line-clamp-3 '}text-sm leading-relaxed text-atmos-card-muted`}>{program.description}</p>
         <p aria-hidden="true" className="mt-auto pt-2 text-xs font-bold uppercase tracking-[0.16em]">
-          {ctaLabel} →
+          {ctaLabel}
         </p>
       </div>
     </article>

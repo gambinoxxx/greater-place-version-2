@@ -314,3 +314,40 @@ change.
 - The Phase 11 prompt said `middleware.js` (it is `proxy.js`), said no mockups exist for events, programs, or contact (they arrived before the phase started), and referred to `docs/design-reference/` (the folder is `docs/design-references/`).
 - The real `ContactSubmission` table now holds 1 row (0 at the end of Phase 9): a message submitted through `/contact` outside these tests. No test wrote to the real tables.
 - With the owner's approval, tests created and deleted throwaway `+clerk_test` users in the Clerk dev instance and uploaded a few tiny PNGs into `/phase11-test` of the real ImageKit account (all deleted; the account again holds only its original `default-image.jpg`). A killed test run skips its cleanup, so `cleanup-all11` style cleanup was run by hand once.
+
+## 2026-12-17: Production-readiness pass
+
+- Speed: public pages read through `lib/db-cache.js` (shared 10-minute cache, purged on every successful admin write in `lib/admin-api.js`); hero PNG/JPGs converted to WebP (90-97% smaller); 128 MB of unused files removed from `public/`; `vercel.json` pins functions to `cle1` (Cleveland, AWS us-east-2), next to the Neon database; week-long cache headers for `/gallery`, `/videos`, `/brand`.
+- Gallery replaces Classes: `/gallery` (videos + photos, lazy, full-screen viewer), `GalleryItem` model, `/admin/gallery` (photos upload to ImageKit; videos as YouTube or MP4 links). Built-in media in `public/gallery` (`lib/gallery-data.js`), copied to the DB by `node prisma/seed-gallery.mjs`. Homepage "Watch our dancers" shows featured gallery videos. `/classes` redirects to `/gallery`.
+- Programs and Training merged on `/programs` (interactive `PathwayExplorer`); `/training` redirects to `/programs#pathway`.
+- Pop-ups: `Promo` model, `/admin/popups`, site-wide `PromoPopup` (once per visitor per pop-up, never in /admin).
+- Our Story: scroll-driven timeline (`lib/story.js`, `StoryTimeline`); placeholders removed. Chapter years are null until confirmed.
+- Donate: Quick-gift card (Cash App), truthful stats only (the mockup's illustrative figures and scholarship claims were removed), videos, "what your gift covers" cards.
+- SEO: metadataBase, Open Graph image (`public/og.jpg`), `sitemap.xml`, `robots.txt`, NGO JSON-LD, canonical links.
+- Growlinkz: footer credit link; anonymous `PageView` tracking (`/api/track`, no IP/cookies), `/admin/visitors`, `/api/growlinkz/stats` (Bearer `GROWLINKZ_API_KEY`), `/privacy` page.
+- Migration `20261217000000_gallery_promo_pageview` is additive (four new tables: `GalleryItem`, `Promo`, `PageView`, `SiteSetting`).
+- Pictures in every section: cards without an image (programs, classes, blog posts, team groups) use a real Greater Place photo chosen to fit their subject (`lib/fallback-images.js`); team members without a photo show a gold monogram, never someone else's photo. Pathway stages show practice/stage videos.
+- Gallery: "Latest on YouTube" (channel RSS, `YOUTUBE_CHANNEL_ID`) and "On Instagram" (`INSTAGRAM_ACCESS_TOKEN`, refreshed weekly by `/api/cron/instagram-refresh` into `SiteSetting`), each cached hourly and hidden until configured.
+- Homepage motion: word-by-word hero headline, scroll parallax (the photo reel was tried and removed as too busy) on photos (CSS scroll timelines where supported). The dark-to-light scroll atmosphere is unchanged.
+- Every section has media: Get Involved cards and volunteer roles (photos + event video), Contact (photo beside the form), Events past highlights (photo strip), homepage training (rehearsal-to-stage video under the stairs).
+
+### Differences from DEPLOY.md
+
+- Run `npx prisma generate` after `npm install` and before `node prisma/seed-gallery.mjs`. `npm install` does not regenerate the client when packages are already up to date, and the seed then fails with "Cannot read properties of undefined". Restart `next dev` after generating.
+- Function region is `cle1`, not `iad1`: the Neon database is in AWS us-east-2 (Ohio), and functions should sit next to it.
+- `next` and `eslint-config-next` updated to 16.5.3 and `postcss` to 8.5.35 for security fixes. 11 transitive `npm audit` findings remain, to be handled separately (no `npm audit fix --force`). `next dev` 16.5 also updated its block in `AGENTS.md`.
+
+### Round 2
+
+- Gallery: 8 new photos (`photo-17` to `photo-24`), also added to Neon; `/gallery` now has 9 videos and 24 photos.
+- `prisma/seed-gallery.mjs` now adds only built-in items whose file is missing from the table, so re-run it whenever new built-in photos ship. A built-in item deleted in `/admin/gallery` comes back on a re-run.
+- Our Story: "Our Founder" is now "The Board" with a link to `/team`; the separate leadership list was removed.
+- Donate: hero and "Every dollar has a job" use brand colour instead of photos; `donate.webp` and `donate-where-It-goes.webp` deleted.
+- Copy pass: shorter, plainer wording and no arrows on buttons or section links.
+- `public/testimony.jpg` resized (10.1 MB to 64 KB).
+
+### Upstream photos
+
+- Merged upstream `main`. Its 12 new photos are now in the gallery as `photo-25` to `photo-36` (WebP, longest side up to 1600px), also added to Neon; `/gallery` has 9 videos and 36 photos. `photo-25` (full team on stage) leads the photos at `sortOrder` 71. The originals were removed from `public/`.
+- `public/favicon.ico` from upstream removed, because it overrides `app/favicon.ico` (the gold "G") in production.
+- Rows added by the seed script do not clear the site's 10-minute content cache, so new photos can take up to 10 minutes to show.

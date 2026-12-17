@@ -10,7 +10,7 @@ import EventCard from '@/components/EventCard'
 import ImageKitImage from '@/components/ImageKitImage'
 import AddToCalendar from '@/components/AddToCalendar'
 import CtaBand from '@/components/CtaBand'
-import prisma from '@/lib/prisma'
+import { db } from '@/lib/db-cache'
 import { getEvents } from '@/lib/events'
 import { formatEventParts, googleCalendarUrl, mapsUrl, outlookCalendarUrl } from '@/lib/event-time'
 import { isImageUrl } from '@/lib/image-url'
@@ -25,7 +25,7 @@ const CONTAINER = 'mx-auto w-full max-w-[1280px] px-5 md:px-8 lg:px-12'
 
 export async function generateMetadata({ params }) {
   const { slug } = await params
-  const event = await prisma.event.findUnique({ where: { slug } })
+  const event = await db.event.findUnique({ where: { slug } })
   if (!event) return { title: 'Event not found - Greater Place' }
   const parts = formatEventParts(event)
   const summary = event.description.length > 160 ? `${event.description.slice(0, 157)}...` : event.description
@@ -47,7 +47,7 @@ function Fact({ label, children }) {
 
 export default async function EventPage({ params }) {
   const { slug } = await params
-  const event = await prisma.event.findUnique({ where: { slug } })
+  const event = await db.event.findUnique({ where: { slug } })
   if (!event) notFound()
 
   const parts = formatEventParts(event)

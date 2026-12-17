@@ -1,4 +1,4 @@
-import prisma from '@/lib/prisma'
+import { db } from '@/lib/db-cache'
 import { buildIcs } from '@/lib/event-time'
 import { getSiteOrigin } from '@/lib/site-url'
 
@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic'
 
 export async function GET(_request, { params }) {
   const { slug } = await params
-  const event = await prisma.event.findUnique({ where: { slug } })
+  const event = await db.event.findUnique({ where: { slug } })
   if (!event) return new Response('Event not found.', { status: 404 })
   const origin = await getSiteOrigin()
   const body = buildIcs(event, { pageUrl: origin ? `${origin}/events/${event.slug}` : undefined })

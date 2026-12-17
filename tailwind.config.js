@@ -18,7 +18,7 @@ module.exports = {
           redDeep: "#C23238",
           green: "#3FBF6F",
           purple: "#A78BFA",
-          gold: "#D9A441",
+          gold: "#D9A441", // brand gold accent
           teal: "#4FD1C5",
           storiesBlue: "#5B9BD5",
           footerBg: "#06080B",

@@ -92,7 +92,7 @@ export default function GiveButton({ ctaLabel, buttonVariant = 'solidRed', sugge
       />
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" variant="solidRed">
-          Continue to Cash App →
+          Continue to Cash App
         </Button>
         <Button variant="outline" type="button" onClick={onCancel}>
           Cancel

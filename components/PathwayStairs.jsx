@@ -71,7 +71,7 @@ export default function PathwayStairs({ stages, children }) {
         aria-hidden="true"
         className="pointer-events-none relative z-20 mx-auto -mb-10 mt-3 h-[300px] w-fit lg:absolute lg:bottom-[318px] lg:right-3.5 lg:z-20 lg:m-0 lg:h-[318px]"
       >
-        <div className="gp-sun absolute inset-0 m-auto h-[276px] w-[276px] rounded-full bg-[radial-gradient(circle_at_38%_32%,#F0C468,#D9A441_58%,#C68E2B)] lg:inset-auto lg:-bottom-[72px] lg:-right-2.5 lg:h-[380px] lg:w-[380px]" />
+        <div className="gp-sun absolute inset-0 m-auto h-[276px] w-[276px] rounded-full bg-[radial-gradient(circle_at_38%_32%,#ffc857,#D9A441_58%,#C68E2B)] lg:inset-auto lg:-bottom-[72px] lg:-right-2.5 lg:h-[380px] lg:w-[380px]" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/training-dancer.webp"
