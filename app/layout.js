@@ -1,5 +1,6 @@
 import './globals.css'
 import { Fraunces, Manrope } from 'next/font/google'
+import Script from 'next/script'
 import { ClerkProvider } from '@clerk/nextjs'
 import { AppRouterCacheProvider } from '@mui/material-nextjs/v16-appRouter'
 import { ThemeProvider } from '@mui/material/styles'
@@ -83,6 +84,12 @@ export default function RootLayout({ children }) {
             <SiteAnalytics />
           </ThemeProvider>
         </AppRouterCacheProvider>
+        {/* Growlinkz visitor tracking, on every page. */}
+        <Script
+          src="https://www.growlinkz.com/t.js"
+          data-key="glk_Plxv9qTCewJ1X5LPmmrayheaSMqXcwO_"
+          strategy="afterInteractive"
+        />
       </body>
     </html>
   )

@@ -33,7 +33,7 @@ export async function POST(request) {
   }
 
   // Honeypot: real visitors never see or fill this field. Pretend success and store nothing.
-  if (typeof body.website === 'string' && body.website.trim() !== '') {
+  if (typeof body._gotcha === 'string' && body._gotcha.trim() !== '') {
     return respond(201, { received: true }, null)
   }
 

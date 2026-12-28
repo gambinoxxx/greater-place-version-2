@@ -7,12 +7,23 @@ import MenuItem from '@mui/material/MenuItem'
 import TextField from '@mui/material/TextField'
 import { LIMITS, REASONS, validateContact } from '@/lib/contact-validation'
 
-// The only client-side surface of /contact. It validates with the shared rules, posts JSON to
-// /api/contact, and shows sending / success / error states. It never touches the database.
+// The only client-side surface of /contact. It validates with the shared rules, then sends each enquiry
+// to two places at once: Growlinkz (the lead inbox) and /api/contact (the site's own database copy, so
+// nothing is lost if either side has a problem). What the visitor sees follows Growlinkz's answer,
+// { ok, message }. It never touches the database directly.
+const GROWLINKZ_LEADS_URL = 'https://www.growlinkz.com/api/leads/glk_Plxv9qTCewJ1X5LPmmrayheaSMqXcwO_'
 const EMPTY = { name: '', email: '', phone: '', reason: '', message: '' }
 const FIELD_ORDER = ['name', 'email', 'phone', 'reason', 'message']
-const GENERIC_ERROR = 'Something went wrong. Please try again, or contact us directly.'
-const NETWORK_ERROR = 'We could not reach the server. Please check your connection and try again, or contact us directly.'
+const SUCCESS_MESSAGE = "Thank you. We'll be in touch soon."
+const SEND_FAILED = "That didn't send. Please try again."
+
+const postJson = (url, body, signal) =>
+  fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal,
+  })
 
 // MUI's outlined alerts use pale severity tints that vanish on the light atmosphere: the text follows
 // the page instead, and only the border and icon carry the severity colour.
@@ -44,6 +55,7 @@ export default function ContactForm({ initialReason = '' }) {
   const onChange = (field) => (event) => {
     const { value } = event.target
     setValues((current) => ({ ...current, [field]: value }))
+    if (status === 'success') setStatus('idle')
     if (errors[field]) setErrors((current) => ({ ...current, [field]: undefined }))
   }
 
@@ -70,51 +82,38 @@ export default function ContactForm({ initialReason = '' }) {
     const controller = new AbortController()
     const timeout = window.setTimeout(() => controller.abort(), 15000)
 
-    try {
-      const response = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...values, website: honeypotRef.current?.value ?? '' }),
-        signal: controller.signal,
-      })
-      let payload = null
-      try {
-        payload = await response.json()
-      } catch {
-        payload = null
-      }
+    const { name, email, phone, reason, message } = result.value
+    const gotcha = honeypotRef.current?.value ?? ''
 
-      if (response.ok && payload?.data) {
+    try {
+      const [growlinkz] = await Promise.allSettled([
+        postJson(
+          GROWLINKZ_LEADS_URL,
+          { name, phone, email, interest: reason, message, page: window.location.pathname, _gotcha: gotcha },
+          controller.signal,
+        ).then((response) => response.json()),
+        // The site's own copy. Its outcome does not change what the visitor sees.
+        postJson('/api/contact', { name, email, phone, reason, message, _gotcha: gotcha }, controller.signal),
+      ])
+
+      if (growlinkz.status === 'rejected') {
+        setServerMessage(SEND_FAILED)
+        setStatus('error')
+      } else if (growlinkz.value?.ok) {
         setValues(EMPTY)
         setStatus('success')
       } else {
-        setErrors(payload?.error?.fields ?? {})
-        setServerMessage(payload?.error?.message ?? GENERIC_ERROR)
+        setServerMessage(growlinkz.value?.message || SEND_FAILED)
         setStatus('error')
       }
     } catch {
-      setServerMessage(NETWORK_ERROR)
+      setServerMessage(SEND_FAILED)
       setStatus('error')
     } finally {
       setOutcome((count) => count + 1)
       window.clearTimeout(timeout)
       submitting.current = false
     }
-  }
-
-  if (status === 'success') {
-    return (
-      <div>
-        <Alert ref={alertRef} tabIndex={-1} severity="success" variant="outlined" sx={ALERT_SX}>
-          Thanks! We&apos;ve received your message and will get back to you.
-        </Alert>
-        <div className="mt-6">
-          <Button variant="outline" onClick={() => setStatus('idle')}>
-            Send another message
-          </Button>
-        </div>
-      </div>
-    )
   }
 
   const sending = status === 'sending'
@@ -136,7 +135,7 @@ export default function ContactForm({ initialReason = '' }) {
         <TextField {...fieldProps('email')} label="Email Address" type="email" required autoComplete="email" slotProps={{ htmlInput: { maxLength: LIMITS.email } }} />
       </div>
       <div className="grid gap-6 md:grid-cols-2">
-        <TextField {...fieldProps('phone')} label="Phone Number (optional)" type="tel" autoComplete="tel" slotProps={{ htmlInput: { maxLength: LIMITS.phone } }} />
+        <TextField {...fieldProps('phone')} label="Phone Number" type="tel" required autoComplete="tel" slotProps={{ htmlInput: { maxLength: LIMITS.phone } }} />
         <TextField {...fieldProps('reason')} label="Reason For Contact" select required>
           {REASONS.map((reason) => (
             <MenuItem key={reason} value={reason}>
@@ -159,9 +158,15 @@ export default function ContactForm({ initialReason = '' }) {
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label>
           Leave this field empty
-          <input ref={honeypotRef} type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
+          <input ref={honeypotRef} type="text" name="_gotcha" tabIndex={-1} autoComplete="off" defaultValue="" />
         </label>
       </div>
+
+      {status === 'success' && (
+        <Alert ref={alertRef} tabIndex={-1} severity="success" variant="outlined" sx={ALERT_SX}>
+          {SUCCESS_MESSAGE}
+        </Alert>
+      )}
 
       {status === 'error' && (
         <Alert
